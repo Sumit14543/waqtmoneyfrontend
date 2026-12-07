@@ -99,12 +99,10 @@ const KycAadhaar = () => {
         .finally(() => setLoading(false));
     }
 
-    let savedPan = sessionStorage.getItem("applyPan") || "";
     const savedPanVerification = sessionStorage.getItem("panVerification");
     if (savedPanVerification) {
       try {
         const panDetails = JSON.parse(savedPanVerification);
-        if (panDetails?.pan) savedPan = String(panDetails.pan);
         if (panDetails?.name) setApplicantName(String(panDetails.name));
         if (panDetails?.aadhaarMasked) {
           setAadhaarMasked(String(panDetails.aadhaarMasked));
@@ -113,38 +111,6 @@ const KycAadhaar = () => {
       } catch {
         // Ignore malformed session data; application fetch below can still fill the name.
       }
-    }
-
-    if (/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(savedPan)) {
-      fetch(`${API_BASE_URL}/pan/verify`, {
-        method: "POST",
-        credentials: "include",
-        headers: getApiHeaders({
-          "Content-Type": "application/json",
-        }),
-        body: JSON.stringify({
-          pan: savedPan,
-          applicationId,
-          termsAccepted: true,
-        }),
-      })
-        .then(async (response) => {
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) return null;
-          return result;
-        })
-        .then((result) => {
-          const masked = result?.aadhaarMasked || result?.aadhaar_masked || "";
-          const formattedMasked = formatMaskedAadhaar(String(masked));
-
-          if (formattedMasked) {
-            setAadhaarMasked(masked);
-            sessionStorage.setItem("aadhaarMasked", String(masked));
-          }
-        })
-        .catch((fetchError) => {
-          console.error("PAN Aadhaar preview load error:", fetchError);
-        });
     }
 
     if (!applicationId) return;
