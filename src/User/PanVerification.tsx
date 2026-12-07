@@ -98,75 +98,79 @@ const PanVerification = () => {
   };
 
   useEffect(() => {
-    if (skipLoading) return;
+    if (skipLoading || isVerified || loading) return;
 
     if (pan.length === 10 && panRegex.test(pan)) {
-      setLoading(true);
-      setErrors({});
-      fetch(`${API_BASE_URL}/pan/verify`, {
-        method: "POST",
-        credentials: "include",
-        headers: getApiHeaders({
-          "Content-Type": "application/json",
-        }),
-        body: JSON.stringify({
-          pan,
-          applicationId: getApplicationId(),
-        }),
-      })
-        .then(async (res) => {
-          const data = await readJsonResponse(res);
-          if (!res.ok) throw new Error(data.message || "PAN verification failed");
-          if (data.invalidResponse) throw new Error(data.message);
-          return data;
+      const timer = setTimeout(() => {
+        setLoading(true);
+        setErrors({});
+        fetch(`${API_BASE_URL}/pan/verify`, {
+          method: "POST",
+          credentials: "include",
+          headers: getApiHeaders({
+            "Content-Type": "application/json",
+          }),
+          body: JSON.stringify({
+            pan,
+            applicationId: getApplicationId(),
+          }),
         })
-        .then((result) => {
-          const verifiedName = result.full_name || result.name || "";
-          const verifiedDob = result.dob || "";
-          const verifiedFatherName = getFatherNameFromResult(result);
-          const verifiedGender = getGenderFromResult(result);
+          .then(async (res) => {
+            const data = await readJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || "PAN verification failed");
+            if (data.invalidResponse) throw new Error(data.message);
+            return data;
+          })
+          .then((result) => {
+            const verifiedName = result.full_name || result.name || "";
+            const verifiedDob = result.dob || "";
+            const verifiedFatherName = getFatherNameFromResult(result);
+            const verifiedGender = getGenderFromResult(result);
 
-          if (!verifiedName || !verifiedDob) {
-            throw new Error("PAN details not received");
-          }
+            if (!verifiedName) {
+              throw new Error("PAN details not received");
+            }
 
-          setName(verifiedName);
-          setDob(verifiedDob);
-          setFatherName(verifiedFatherName);
-          setGender(verifiedGender);
-          setIsVerified(true);
-          setShowConfirmation(true);
-          sessionStorage.setItem("applyPan", pan);
-          localStorage.setItem("applyPan", pan);
+            setName(verifiedName);
+            setDob(verifiedDob);
+            setFatherName(verifiedFatherName);
+            setGender(verifiedGender);
+            setIsVerified(true);
+            setShowConfirmation(true);
+            sessionStorage.setItem("applyPan", pan);
+            localStorage.setItem("applyPan", pan);
 
-          sessionStorage.setItem(
-            "panVerification",
-            JSON.stringify({
-              pan,
-              name: verifiedName,
-              dob: verifiedDob,
-              fatherName: verifiedFatherName,
-              gender: verifiedGender,
-            })
-          );
-        })
-        .catch((error) => {
-          console.error("PAN verification error:", error);
-          setErrors((prev) => ({ ...prev, pan: error.message || "Server not reachable" }));
-          setIsVerified(false);
-          setShowConfirmation(false);
-          setName("");
-          setDob("");
-          setFatherName("");
-          setGender("");
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+            sessionStorage.setItem(
+              "panVerification",
+              JSON.stringify({
+                pan,
+                name: verifiedName,
+                dob: verifiedDob,
+                fatherName: verifiedFatherName,
+                gender: verifiedGender,
+              })
+            );
+          })
+          .catch((error) => {
+            console.error("PAN verification error:", error);
+            setErrors((prev) => ({ ...prev, pan: error.message || "Server not reachable" }));
+            setIsVerified(false);
+            setShowConfirmation(false);
+            setName("");
+            setDob("");
+            setFatherName("");
+            setGender("");
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      }, 350);
+
+      return () => clearTimeout(timer);
     }
-    // Auto-verifies once the PAN reaches a valid 10-character shape.
+    // Auto-verifies once the PAN reaches a valid 10-character shape with a debounce.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pan, skipLoading]);
+  }, [pan, skipLoading, isVerified]);
 
   const handlePanChange = (value: string) => {
     let input = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -348,21 +352,23 @@ const PanVerification = () => {
                   {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
                 </div>
 
-                <div>
-                  <label className="text-sm font-bold text-[#071d3a]">
-                    Date of Birth <span className="text-red-500">*</span>
-                  </label>
+                {dob && (
+                  <div>
+                    <label className="text-sm font-bold text-[#071d3a]">
+                      Date of Birth
+                    </label>
 
-                  <input
-                    type={loading ? "text" : "date"}
-                    autoComplete="bday"
-                    value={loading ? "Fetching..." : dob}
-                    readOnly
-                    className={`mt-2 h-[52px] w-full rounded-lg border border-[#d8c5ff] px-4 text-sm font-semibold text-[#071d3a] outline-none ${loading ? "bg-[#f8fafc] text-[#a0aec0]" : "bg-[#f8fafc]"}`}
-                  />
+                    <input
+                      type="date"
+                      autoComplete="bday"
+                      value={dob}
+                      readOnly
+                      className="mt-2 h-[52px] w-full rounded-lg border border-[#d8c5ff] bg-[#f8fafc] px-4 text-sm font-semibold text-[#071d3a] outline-none"
+                    />
 
-                  {errors.dob && <p className="mt-1 text-sm text-red-500">{errors.dob}</p>}
-                </div>
+                    {errors.dob && <p className="mt-1 text-sm text-red-500">{errors.dob}</p>}
+                  </div>
+                )}
               </div>
 
               {errors.submit && <p className="mt-3 text-left text-sm text-red-500">{errors.submit}</p>}
@@ -412,14 +418,16 @@ const PanVerification = () => {
                     </h3>
                   </div>
 
-                  <div className="text-left">
-                    <p className="mb-1 text-[12px] font-semibold text-[#777b8d] sm:text-[14px]">
-                      Date of Birth
-                    </p>
-                    <h3 className="text-[16px] font-extrabold text-[#2c2d36] sm:text-[18px]">
-                      {formatDisplayDate(dob)}
-                    </h3>
-                  </div>
+                  {dob && (
+                    <div className="text-left">
+                      <p className="mb-1 text-[12px] font-semibold text-[#777b8d] sm:text-[14px]">
+                        Date of Birth
+                      </p>
+                      <h3 className="text-[16px] font-extrabold text-[#2c2d36] sm:text-[18px]">
+                        {formatDisplayDate(dob)}
+                      </h3>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 border-t-2 border-dashed border-[#d2d6e3] pt-3 sm:pt-4 min-[420px]:grid-cols-2">
