@@ -13,14 +13,12 @@ const getApplicationId = () => getStoredApplicationId();
 type PanErrors = {
   pan?: string;
   name?: string;
-  dob?: string;
   submit?: string;
 };
 
 const PanVerification = () => {
   const [pan, setPan] = useState(() => sessionStorage.getItem("applyPan") ?? "");
   const [name, setName] = useState("");
-  const [dob, setDob] = useState("");
   const [fatherName, setFatherName] = useState("");
   const [gender, setGender] = useState("");
   const [errors, setErrors] = useState<PanErrors>({});
@@ -32,15 +30,6 @@ const PanVerification = () => {
   const navigate = useNavigate();
 
   const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
-
-  const formatDisplayDate = (date: string) => {
-    if (!date) return "-";
-
-    const [year, month, day] = date.split("-");
-    if (year && month && day) return `${day}/${month}/${year}`;
-
-    return date;
-  };
 
   const findValueByKeys = (source: unknown, keys: string[]): string => {
     if (!source || typeof source !== "object") return "";
@@ -123,7 +112,6 @@ const PanVerification = () => {
           })
           .then((result) => {
             const verifiedName = result.full_name || result.name || "";
-            const verifiedDob = result.dob || "";
             const verifiedFatherName = getFatherNameFromResult(result);
             const verifiedGender = getGenderFromResult(result);
 
@@ -132,7 +120,6 @@ const PanVerification = () => {
             }
 
             setName(verifiedName);
-            setDob(verifiedDob);
             setFatherName(verifiedFatherName);
             setGender(verifiedGender);
             setIsVerified(true);
@@ -145,7 +132,6 @@ const PanVerification = () => {
               JSON.stringify({
                 pan,
                 name: verifiedName,
-                dob: verifiedDob,
                 fatherName: verifiedFatherName,
                 gender: verifiedGender,
               })
@@ -157,7 +143,6 @@ const PanVerification = () => {
             setIsVerified(false);
             setShowConfirmation(false);
             setName("");
-            setDob("");
             setFatherName("");
             setGender("");
           })
@@ -194,7 +179,6 @@ const PanVerification = () => {
     setIsVerified(false);
     setShowConfirmation(false);
     setName("");
-    setDob("");
     setFatherName("");
     setGender("");
 
@@ -351,24 +335,6 @@ const PanVerification = () => {
 
                   {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
                 </div>
-
-                {dob && (
-                  <div>
-                    <label className="text-sm font-bold text-[#071d3a]">
-                      Date of Birth
-                    </label>
-
-                    <input
-                      type="date"
-                      autoComplete="bday"
-                      value={dob}
-                      readOnly
-                      className="mt-2 h-[52px] w-full rounded-lg border border-[#d8c5ff] bg-[#f8fafc] px-4 text-sm font-semibold text-[#071d3a] outline-none"
-                    />
-
-                    {errors.dob && <p className="mt-1 text-sm text-red-500">{errors.dob}</p>}
-                  </div>
-                )}
               </div>
 
               {errors.submit && <p className="mt-3 text-left text-sm text-red-500">{errors.submit}</p>}
@@ -408,7 +374,7 @@ const PanVerification = () => {
                   </h2>
                 </div>
 
-                <div className="mb-4 grid grid-cols-1 gap-3 sm:mb-5 min-[420px]:grid-cols-2">
+                <div className="mb-4 sm:mb-5">
                   <div>
                     <p className="mb-1 text-[12px] font-semibold text-[#777b8d] sm:text-[14px]">
                       PAN Number
@@ -417,17 +383,6 @@ const PanVerification = () => {
                       {pan || "-"}
                     </h3>
                   </div>
-
-                  {dob && (
-                    <div className="text-left">
-                      <p className="mb-1 text-[12px] font-semibold text-[#777b8d] sm:text-[14px]">
-                        Date of Birth
-                      </p>
-                      <h3 className="text-[16px] font-extrabold text-[#2c2d36] sm:text-[18px]">
-                        {formatDisplayDate(dob)}
-                      </h3>
-                    </div>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 border-t-2 border-dashed border-[#d2d6e3] pt-3 sm:pt-4 min-[420px]:grid-cols-2">
