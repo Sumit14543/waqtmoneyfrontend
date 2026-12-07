@@ -74,7 +74,10 @@ async function getAllRoutes() {
     const blogs = Array.isArray(data) ? data : data.blogs || data.data || [];
     for (const blog of blogs) {
       if (blog && blog.slug) {
-        routes.push(`/blog/${String(blog.slug).trim().replace(/^\/+|\/+$/g, '')}`);
+        const normalizedSlug = String(blog.slug).trim().replace(/^\/+|\/+$/g, '');
+        if (normalizedSlug && normalizedSlug !== 'blog-payday-loan-in-india') {
+          routes.push(`/blog/${normalizedSlug}`);
+        }
       }
     }
     console.log(`Loaded ${blogs.length} blog routes from API. Total routes to pre-render: ${routes.length}`);
@@ -96,9 +99,10 @@ async function runPrerender() {
   console.log('Preserved clean SPA shell to dist/spa.html for dynamic client routes');
 
   const app = express();
-  app.use(express.static(DIST_DIR));
-  app.use((req, res) => {
-    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  // Always serve clean dist/spa.html so rendered routes (especially '/') never leak chunks or duplicate styles into subsequent routes
+  app.use(express.static(DIST_DIR, { index: false }));
+  app.use((_req, res) => {
+    res.sendFile(spaHtmlPath);
   });
 
   const server = app.listen(PORT, () => {
@@ -120,6 +124,33 @@ async function runPrerender() {
         console.log(`Pre-rendering: ${route}`);
         await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
         await page.waitForSelector('#root > *', { timeout: 10000 });
+
+        // Clean duplicate <style> blocks (e.g. duplicate Sonner style tags) and clear initial scroll-reveal opacity: 0
+        await page.evaluate(() => {
+          const seenStyles = new Set();
+          document.querySelectorAll('head style, body style').forEach((styleEl) => {
+            const text = (styleEl.textContent || '').trim();
+            if (!text) return;
+            if (seenStyles.has(text)) {
+              styleEl.remove();
+            } else {
+              seenStyles.add(text);
+            }
+          });
+
+          document.querySelectorAll('[style]').forEach((el) => {
+            const styleAttr = el.getAttribute('style') || '';
+            if (/opacity\s*:\s*0(?:\s*;|$)/i.test(styleAttr)) {
+              el.style.removeProperty('opacity');
+              if (el.style.transform && /translateY/i.test(el.style.transform)) {
+                el.style.removeProperty('transform');
+              }
+              if (!el.getAttribute('style')?.trim()) {
+                el.removeAttribute('style');
+              }
+            }
+          });
+        });
 
         // Ensure any canonicals generated with localhost during prerender are rewritten to https://waqtmoney.com
         let html = await page.content();

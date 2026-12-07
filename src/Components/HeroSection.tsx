@@ -80,11 +80,11 @@ const HeroSection = () => {
               RBI Registered NBFC
             </div>
             <h1 className="mx-auto mb-4 max-w-2xl font-heading text-4xl font-extrabold leading-tight text-foreground md:text-5xl lg:text-6xl xl:mx-0">
-              Instant Personal Loan & Salary Advance in India —{" "}
+              Instant Payday Loan & Salary Advance in India —{" "}
               <span className="text-gradient">Money in Minutes.</span>
             </h1>
             <p className="mx-auto mb-4 sm:mb-5 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg xl:mx-0 xl:max-w-lg">
-              Quick personal loans with simple documentation, transparent charges, and fast disbursal. Apply in minutes and get funds quickly.
+              Urgent cash before your next salary? Apply for a payday loan online up to ₹1,00,000 with minimal documents, fast digital KYC, and direct bank disbursal via an RBI-registered NBFC.
             </p>
             <div className="mx-auto mb-4 flex flex-wrap items-center justify-center gap-4 xl:justify-start">
               <Link

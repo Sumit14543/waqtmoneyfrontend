@@ -6,6 +6,7 @@
 Options -Indexes
 
 DirectoryIndex index.html
+DirectorySlash Off
 
 # 0. Anti-DDoS, Vulnerability Scanner & Sensitive File Protection Rules
 <IfModule mod_rewrite.c>
@@ -62,7 +63,7 @@ DirectoryIndex index.html
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
   ExpiresByType text/javascript "access plus 1 year"
-  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/html "access plus 1 hour"
 </IfModule>
 
 # 4. Security & Headers
@@ -72,19 +73,33 @@ DirectoryIndex index.html
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # HTML No Cache (Ensures deployments go live instantly)
-  <FilesMatch "^(index|spa)\.html$">
+  # Public Prerendered HTML Cache (Allows Cloudflare & CDN HTML caching)
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  # Clean SPA Shell No Cache (Dynamic transactional/auth fallback)
+  <FilesMatch "^spa\.html$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
   </FilesMatch>
+
+  # Transactional, Auth & Admin Routes: Never cache and prevent search indexing
+  <If "%{REQUEST_URI} =~ m#^/(apply|user(/|$)|login|repayment(/|$)|admin(/|$))#i">
+    Header always set Cache-Control "no-cache, no-store, must-revalidate"
+    Header always set Pragma "no-cache"
+    Header always set Expires "0"
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
 
   # Security Headers
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  # Allow camera, microphone, and geolocation for Video KYC
+  # Single Permissions-Policy header allowing camera, microphone, geolocation for Video KYC
+  Header always unset Permissions-Policy
   Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(self)"
 </IfModule>
 
@@ -104,12 +119,9 @@ DirectoryIndex index.html
   RewriteCond %{HTTP_HOST} ^www\.waqtmoney\.com$ [NC]
   RewriteRule ^(.*)$ https://waqtmoney.com/$1 [L,R=301]
 
-  # Strip trailing slashes on inner routes (except directories)
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} (.+)/$
-  RewriteRule ^ %1 [L,R=301]
-
-  # Server-side 301 Redirects for Legacy Root Loan URLs -> Canonical /loans/*
+  # Server-side 301 Redirects BEFORE trailing-slash strip & SPA fallback
+  RewriteRule ^loans/?$ https://waqtmoney.com/services [L,R=301]
+  RewriteRule ^(?:blog/|blogs/)?blog-payday-loan-in-india/?$ https://waqtmoney.com/blog/payday-loan-in-india [L,R=301]
   RewriteRule ^personal-loan/?$ https://waqtmoney.com/loans/personal-loan [L,R=301]
   RewriteRule ^business-loan/?$ https://waqtmoney.com/loans/business-loan [L,R=301]
   RewriteRule ^(payday-loan|pay-day-loan)/?$ https://waqtmoney.com/loans/payday-loan [L,R=301]
@@ -118,7 +130,6 @@ DirectoryIndex index.html
   RewriteRule ^loan-against-property/?$ https://waqtmoney.com/loans/loan-against-property [L,R=301]
   RewriteRule ^medical-loan/?$ https://waqtmoney.com/loans/medical-loan [L,R=301]
   RewriteRule ^education-loan/?$ https://waqtmoney.com/loans/education-loan [L,R=301]
-  RewriteRule ^loans/?$ https://waqtmoney.com/services [L,R=301]
 
   # Canonical 301 Redirects for Case Variations & Legacy routes
   RewriteRule ^Faqs/?$ https://waqtmoney.com/faqs [L,R=301]
@@ -128,16 +139,24 @@ DirectoryIndex index.html
   RewriteRule ^Contact/?$ https://waqtmoney.com/contact [L,R=301]
   RewriteRule ^(Privacy-Policies|privacy-policies)/?$ https://waqtmoney.com/privacy-policy [L,R=301]
   RewriteRule ^blogs/?$ https://waqtmoney.com/blog [L,R=301]
-  RewriteRule ^blogs/(.*)$ https://waqtmoney.com/blog/$1 [L,R=301]
+  RewriteRule ^blogs/(.+?)/?$ https://waqtmoney.com/blog/$1 [L,R=301]
+
+  # Strip trailing slashes on all non-root URLs (external 301, including prerendered directories)
+  RewriteCond %{REQUEST_URI} !^/$
+  RewriteRule ^(.+)/$ https://waqtmoney.com/$1 [L,R=301]
+
+  # Root "/" -> serve root index.html directly
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteRule ^ index.html [L]
 
   # Serve existing physical static files directly
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # Serve pre-rendered HTML snapshot if directory/index.html exists
+  # Internally serve prerendered folder/index.html WITHOUT issuing a 301 redirect
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteCond %{REQUEST_FILENAME}/index.html -f
-  RewriteRule ^ - [L]
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
 
   # React SPA Routing Fallback for dynamic client routes (/user/*, /repayment, /admin/*, /login)
   # Serves the clean SPA shell (spa.html) containing <div id="root"></div> with ZERO pre-rendered form code

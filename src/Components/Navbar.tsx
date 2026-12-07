@@ -1,12 +1,20 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import { Link, useLocation } from "react-router-dom";
 import BrandLogo from "@/Components/BrandLogo";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [loansOpen, setLoansOpen] = useState(false);
   const location = useLocation();
+
+  const loanLinks = [
+    { name: "Payday Loan", path: "/loans/payday-loan" },
+    { name: "Personal Loan", path: "/loans/personal-loan" },
+    { name: "Business Loan", path: "/loans/business-loan" },
+    { name: "All Loan Services", path: "/services" },
+  ];
 
   const links = [
     { name: "Home", path: "/" },
@@ -18,11 +26,14 @@ const Navbar = () => {
     { name: "Contact", path: "/contact" },
   ];
 
+  const isLoansActive =
+    location.pathname.startsWith("/loans") || location.pathname === "/services";
+
   const renderLinks = (isMobile = false) =>
     links.map((link) => {
       const isActive = location.pathname === link.path;
 
-      return (
+      const navLink = (
         <Link
           key={link.name}
           to={link.path}
@@ -51,6 +62,87 @@ const Navbar = () => {
             />
           )}
         </Link>
+      );
+
+      if (link.name !== "Home") {
+        return navLink;
+      }
+
+      if (isMobile) {
+        return (
+          <div key="Home-and-Loans" className="space-y-1">
+            {navLink}
+            <div>
+              <button
+                type="button"
+                onClick={() => setLoansOpen((prev) => !prev)}
+                aria-expanded={loansOpen}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-2.5 text-base font-medium transition ${
+                  isLoansActive
+                    ? "bg-purple-50 text-purple-600 font-semibold"
+                    : "text-muted-foreground hover:bg-gray-100"
+                }`}
+              >
+                <span>Loans</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${loansOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              <div className={`${loansOpen ? "block" : "hidden"} pl-4 space-y-1`}>
+                {loanLinks.map((sub) => (
+                  <Link
+                    key={sub.path}
+                    to={sub.path}
+                    onClick={() => setIsOpen(false)}
+                    className={`block rounded-md px-2 py-2 text-sm font-medium transition ${
+                      location.pathname === sub.path
+                        ? "bg-purple-50 text-purple-600 font-semibold"
+                        : "text-muted-foreground hover:bg-gray-100"
+                    }`}
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div key="Home-and-Loans" className="flex items-center gap-5 lg:gap-7">
+          {navLink}
+          <div className="relative group">
+            <Link
+              to="/services"
+              className={`inline-flex items-center gap-1 text-sm font-medium transition ${
+                isLoansActive
+                  ? "text-purple-600"
+                  : "text-black hover:text-purple-600"
+              }`}
+            >
+              Loans
+              <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
+            </Link>
+            <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 w-52 z-50">
+              <div className="rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                {loanLinks.map((sub) => (
+                  <Link
+                    key={sub.path}
+                    to={sub.path}
+                    className={`block px-4 py-2 text-sm font-medium transition ${
+                      location.pathname === sub.path
+                        ? "bg-purple-50 text-purple-700 font-semibold"
+                        : "text-slate-700 hover:bg-purple-50/70 hover:text-purple-700"
+                    }`}
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       );
     });
 

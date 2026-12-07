@@ -45,9 +45,11 @@ export function SEO({
 
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 
-  const finalRobots = noindex
-    ? "noindex, nofollow"
-    : robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+  const isNoIndexRoute = /^\/(apply|user(\/|$)|login|repayment(\/|$)|admin(\/|$))/i.test(rawPath);
+  const finalRobots =
+    noindex || isNoIndexRoute
+      ? "noindex, nofollow"
+      : robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
   // Preserve page-level FinancialService schemas (needed for City Loan pages & /services)
   const structuredData = schema

@@ -33,9 +33,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Waqt Money - Instant Personal & Business Loans Online"
-        description="Apply for quick, paperless personal loans, payday advances, business loans, and secured property credits. Instant approvals from licensed NBFC partner Waqt Finance Pvt Ltd."
-        keywords="instant loans online, personal loans India, business loans MSME, payday loans, home equity loans, credit services Noida"
+        title="Payday Loan in India & Salary Advance Loan | Waqt Money"
+        description="Get fast payday loans, salary advances & personal loans online with Waqt Money. Paperless KYC & transparent KFS via Waqt Finance Pvt Ltd."
+        keywords="payday loan India, salary advance loan, instant loans online, personal loans India, business loans MSME, credit services Noida"
         schema={schema}
       />
       <Navbar />

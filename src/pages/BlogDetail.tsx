@@ -411,6 +411,14 @@ export default function BlogDetail() {
 
   const activeBlog = blog;
   const tableOfContents = extractTableOfContents(activeBlog.content).slice(0, 5);
+  const displayAuthor =
+    !activeBlog.author ||
+    /^(waqt money team|waqt finance team)$/i.test(activeBlog.author.trim())
+      ? "Waqt Finance Credit & Editorial Desk"
+      : activeBlog.author;
+  const isPaydayOrShortTermBlog = /payday|salary[- ]?advance|short[- ]?term|before[- ]?salary/i.test(
+    `${activeBlog.category || ""} ${activeBlog.slug || ""} ${activeBlog.title || ""}`
+  );
 
   return (
     <div className="min-h-screen bg-[#faf9ff] font-sans text-slate-900">
@@ -432,7 +440,11 @@ export default function BlogDetail() {
                   description: activeBlog.excerpt,
                   author: {
                     "@type": "Organization",
-                    name: activeBlog.author || "Waqt Finance Pvt Ltd"
+                    name: displayAuthor
+                  },
+                  reviewedBy: {
+                    "@type": "Organization",
+                    name: "Waqt Finance Pvt Ltd (RBI NBFC Reg. No. B.10.00143)"
                   },
                   publisher: {
                     "@type": "Organization",
@@ -470,7 +482,12 @@ export default function BlogDetail() {
                     <div className="h-7 w-7 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white flex items-center justify-center text-[10px] font-extrabold shadow-xs">
                       WM
                     </div>
-                    {activeBlog.author || "Waqt Finance Team"}
+                    <span>
+                      {displayAuthor}
+                      <span className="font-medium text-slate-500 ml-1.5">
+                        • RBI NBFC Reg. No. B.10.00143
+                      </span>
+                    </span>
                   </span>
                   <span className="text-slate-300">•</span>
                   <span className="flex items-center gap-1 font-medium">
@@ -535,6 +552,67 @@ export default function BlogDetail() {
                     ) : (
                       renderContentBlocks(activeBlog.content)
                     )}
+                  </div>
+
+                  {/* Contextual Reverse Internal Links to /loans/payday-loan */}
+                  {isPaydayOrShortTermBlog && (
+                    <div className="mt-8 rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50/40 p-5 sm:p-6 space-y-3">
+                      <h2 className="text-lg font-extrabold text-slate-900">
+                        Need Cash Before Your Next Salary?
+                      </h2>
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        Compare options and apply for a{" "}
+                        <Link
+                          to="/loans/payday-loan"
+                          className="font-bold text-purple-700 underline hover:text-purple-900"
+                        >
+                          payday loan online
+                        </Link>{" "}
+                        up to ₹1,00,000 with 100% digital KYC and upfront Key Fact Statement (KFS) pricing. Whether you need an{" "}
+                        <Link
+                          to="/loans/payday-loan"
+                          className="font-bold text-purple-700 underline hover:text-purple-900"
+                        >
+                          instant payday loan
+                        </Link>{" "}
+                        or a short-term{" "}
+                        <Link
+                          to="/loans/payday-loan"
+                          className="font-bold text-purple-700 underline hover:text-purple-900"
+                        >
+                          salary advance loan
+                        </Link>
+                        , approved funds are disbursed directly to your bank account.
+                      </p>
+                      <div className="pt-1">
+                        <Link
+                          to="/loans/payday-loan"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800 transition"
+                        >
+                          Check Payday Loan Eligibility →
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* E-E-A-T Reviewer & RBI NBFC Compliance Attribution */}
+                  <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 text-xs text-slate-600 leading-relaxed flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <p className="font-bold text-slate-800">
+                        Reviewed by {displayAuthor}
+                      </p>
+                      <p className="mt-0.5">
+                        Published by Waqt Money in partnership with RBI-Registered NBFC{" "}
+                        <strong className="text-slate-800">Waqt Finance Pvt. Ltd.</strong> (RBI NBFC Reg. No.{" "}
+                        <strong className="text-slate-800">B.10.00143</strong> | CIN: U65923DL2022PTC396001).
+                      </p>
+                    </div>
+                    <Link
+                      to="/grievance-redressal"
+                      className="shrink-0 font-bold text-purple-700 hover:underline"
+                    >
+                      Grievance Officer & RBI Info →
+                    </Link>
                   </div>
                 </article>
 

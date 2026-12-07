@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { Toaster as Sonner } from "./Components/ui/sonner";
 import {
   HomeFallback,
@@ -101,12 +102,25 @@ const BlogSlugRedirect = () => {
   return <Navigate to={`/blog/${slug}`} replace />;
 };
 
+const NOINDEX_ROUTE_RE = /^\/(apply|user(\/|$)|login|repayment(\/|$)|admin(\/|$))/i;
+
+const RobotsNoIndexGuard = () => {
+  const { pathname } = useLocation();
+  if (!NOINDEX_ROUTE_RE.test(pathname)) return null;
+  return (
+    <Helmet>
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RobotsNoIndexGuard />
         <EnterKeyFocusHandler />
         <ScrollToTop />
         <Routes>
@@ -147,6 +161,7 @@ const App = () => (
           <Route path="/responsible-lending" element={withSuspense(ResponsibleLending, <ContentPageFallback />)} />
 
           {/* Loan Landing Pages (Canonical URLs are under /loans/*) */}
+          <Route path="/loans" element={<Navigate to="/services" replace />} />
           <Route path="/loans/personal-loan" element={withSuspense(PersonalLoan, <ContentPageFallback />)} />
           <Route path="/personal-loan" element={<Navigate to="/loans/personal-loan" replace />} />
 
@@ -206,6 +221,7 @@ const App = () => (
           <Route path="/user/dashboard" element={withSuspense(LoanDashboard, <DashboardPageFallback />)} />
 
           {/* USER FLOW */}
+          <Route path="/apply" element={<Navigate to="/user/apply" replace />} />
           <Route path="/user/apply" element={withSuspense(Apply, <KycPageFallback />)} />
           <Route path="/user/otp" element={withSuspense(MobileOtp, <AuthPageFallback />)} />
           <Route path="/user/loan" element={withSuspense(LoanForm, <KycPageFallback />)} />
@@ -227,6 +243,10 @@ const App = () => (
           {/* PUBLIC BLOGS */}
           <Route path="/blog" element={withSuspense(Blog, <BlogGridPageFallback />)} />
           <Route path="/blogs" element={<Navigate to="/blog" replace />} />
+          <Route
+            path="/blog/blog-payday-loan-in-india"
+            element={<Navigate to="/blog/payday-loan-in-india" replace />}
+          />
           <Route path="/blog/:slug" element={withSuspense(BlogDetail, <BlogDetailPageFallback />)} />
           <Route path="/blogs/:slug" element={<BlogSlugRedirect />} />
 

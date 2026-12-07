@@ -421,6 +421,7 @@ const Repayment = () => {
           description="Repay your Waqt Money loan securely online. View step-by-step instructions for UPI transfer, NEFT/IMPS bank transfer, and card payment clearance."
           keywords="repay loan online, loan payment UPI, NEFT loan repayment, credit payback portal"
           canonicalUrl="https://waqtmoney.com/repayment"
+          noindex={true}
         />
         <Navbar />
         <div className="py-24 text-center">
@@ -438,6 +439,7 @@ const Repayment = () => {
         description="Repay your Waqt Money loan securely online. View step-by-step instructions for UPI transfer, NEFT/IMPS bank transfer, and card payment clearance."
         keywords="repay loan online, loan payment UPI, NEFT loan repayment, credit payback portal"
         canonicalUrl="https://waqtmoney.com/repayment"
+        noindex={true}
         schema={schema}
       />
       <Navbar />

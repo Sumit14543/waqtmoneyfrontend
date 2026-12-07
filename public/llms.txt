@@ -1,18 +1,22 @@
 # Waqt Money
 
-> Fast, Paperless Instant Personal Loans & MSME Business Credit Lines in India.
+> Fast, Paperless Instant Payday Loans, Salary Advances, Personal Loans & MSME Business Credit in India.
 
 Waqt Money is a digital lending platform operating in partnership with RBI-registered NBFC Waqt Finance Pvt Ltd (RBI License No. B.10.00143).
 
 ## Key Financial Services
-- [Instant Personal Loans](https://waqtmoney.com/loans/personal-loan): Unsecured personal loans up to ₹5,00,000 for salaried professionals with 5-minute approval.
-- [MSME Business Loans](https://waqtmoney.com/loans/business-loan): Working capital credit lines up to ₹50,00,000 without collateral.
-- [Payday Cash Advance](https://waqtmoney.com/loans/payday-loan): Short-term salary advance loans for immediate financial needs.
+- [Payday Loan Online](https://waqtmoney.com/loans/payday-loan): Instant payday loans and salary advances from ₹5,000 to ₹1,00,000 with 1% daily interest, 15–45 day tenure, 100% digital KYC, and upfront Key Fact Statement (KFS) pricing.
+- [Instant Personal Loans](https://waqtmoney.com/loans/personal-loan): Unsecured personal loans up to ₹5,00,000 at 10.49%–24% p.a. for 12–60 months.
+- [MSME Business Loans](https://waqtmoney.com/loans/business-loan): Unsecured working capital credit lines for businesses and MSMEs.
 - [Property Loans](https://waqtmoney.com/loans/loan-against-property): Secured loans against residential or commercial real estate.
 - [EMI Calculator](https://waqtmoney.com/emi-calculator): Interactive loan EMI calculator for principal, interest, and tenure.
 
-## Blog & Financial Guides
-- [Blog Masterclass](https://waqtmoney.com/blog): Comprehensive financial literacy articles and loan guides.
+## Key Payday Loan Guides
+- [Payday Loan in India](https://waqtmoney.com/blog/payday-loan-in-india)
+- [What Is a Payday Loan in India? Cost, Eligibility & Rates 2026](https://waqtmoney.com/blog/what-is-a-payday-loan-in-india-cost-eligibility-rates-2026)
+- [How to Apply for a Payday Loan Online in India](https://waqtmoney.com/blog/apply-for-payday-loan-online-in-india)
+- [Salary Advance Loan vs Payday Loan](https://waqtmoney.com/blog/salary-advance-loan-vs-payday-loan-key-differences-every-salaried-employee-should-know)
+- [All Financial Guides](https://waqtmoney.com/blog): Comprehensive financial literacy articles and loan guides.
 
 ## Documentation & Legal Policies
 - [About Us](https://waqtmoney.com/about): Company background, mission, and leadership.

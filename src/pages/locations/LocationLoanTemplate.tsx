@@ -546,6 +546,35 @@ export default function LocationLoanTemplate({ data }: { data: LocationPageData 
           </div>
         </section>
 
+        {/* INSTANT PAYDAY LOAN IN CITY SECTION */}
+        <section className="relative z-10 bg-slate-50 py-14 border-t border-slate-200/80 text-slate-900">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <div className="rounded-3xl bg-white p-6 sm:p-8 border border-purple-100 shadow-sm space-y-4">
+              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+                Instant Payday Loan in {data.city}
+              </h2>
+              <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+                Need urgent salary advance funds before payday in {data.city}? With Waqt Money, salaried professionals earning ₹25,000+ per month can access an instant payday loan from ₹5,000 to ₹1,00,000 for 15–45 days at a transparent 1% daily rate—complete with 100% digital KYC, upfront Key Fact Statement (KFS) pricing, and direct bank disbursal via RBI-registered NBFC Waqt Finance Pvt. Ltd. (Reg. No. B.10.00143).
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/loans/payday-loan"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-purple-700 px-6 text-sm font-bold text-white hover:bg-purple-800 transition"
+                >
+                  Explore Payday Loan in {data.city}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/user/apply"
+                  className="text-sm font-semibold text-purple-700 hover:text-purple-900 hover:underline"
+                >
+                  Apply for Payday Advance →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* FAQS SECTION */}
         <section className="relative z-10 bg-white py-16 text-slate-900">
           <div className="container mx-auto px-4 max-w-4xl">

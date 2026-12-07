@@ -30,7 +30,7 @@ const LoanCalculator = () => {
 
   const features = [
     "Loan Amount: ₹5,000 to ₹1,00,000",
-    "Tenure: 7 to 45 Days",
+    "Tenure: 15 to 45 Days",
     "Daily Interest Rate: 1%",
     "No Pre-closure Charges",
     "No Foreclosure Charges",
@@ -92,7 +92,7 @@ const LoanCalculator = () => {
                 aria-label="Loan Term in Days"
                 value={[tenure]}
                 onValueChange={(v) => setTenure(v[0])}
-                min={7}
+                min={15}
                 max={45}
                 step={1}
               />

@@ -26,7 +26,7 @@ const TestimonialsSection = () => {
         name: 'Neha Gupta',
         handle: 'Faridabad',
         rating: 4,
-        review: 'Waqt Money Pay is trustworthy. I received transparent charges and fast service.'
+        review: 'Waqt Money is trustworthy. I received transparent charges and fast service.'
     },
 ];
 
@@ -123,20 +123,25 @@ const TestimonialsSection = () => {
                     <div className="absolute left-0 top-0 h-full w-8 sm:w-24 z-10 bg-gradient-to-r from-slate-50/70 sm:from-slate-50 to-transparent pointer-events-none"></div>
 
                     <div className="marquee-inner flex min-w-[200%] pt-8 pb-6">
-                        {[...cardsData, ...cardsData].map((card, index) => (
-                            <CreateCard key={index} card={card} />
+                        {cardsData.map((card, index) => (
+                            <CreateCard key={`primary-${index}`} card={card} />
                         ))}
+                        <div className="flex shrink-0" aria-hidden="true">
+                            {cardsData.map((card, index) => (
+                                <CreateCard key={`clone-row1-${index}`} card={card} />
+                            ))}
+                        </div>
                     </div>
 
                     <div className="absolute right-0 top-0 h-full w-8 sm:w-24 z-10 bg-gradient-to-l from-slate-50/70 sm:from-slate-50 to-transparent pointer-events-none"></div>
                 </div>
 
-                <div className="w-full overflow-hidden relative mt-8">
+                <div className="w-full overflow-hidden relative mt-8" aria-hidden="true">
                     <div className="absolute left-0 top-0 h-full w-8 sm:w-24 z-10 bg-gradient-to-r from-slate-50/70 sm:from-slate-50 to-transparent pointer-events-none"></div>
 
                     <div className="marquee-inner marquee-reverse flex min-w-[200%] pt-8 pb-6">
                         {[...cardsData, ...cardsData].map((card, index) => (
-                            <CreateCard key={index} card={card} />
+                            <CreateCard key={`clone-row2-${index}`} card={card} />
                         ))}
                     </div>
 

@@ -237,6 +237,10 @@ export default function PersonalLoan() {
               <User className="h-5 w-5 text-purple-600" /> Key Features at a Glance
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 relative z-10">
+              <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-100/50 sm:col-span-2">
+                <p className="text-xs text-slate-500 uppercase font-semibold">Loan Amount</p>
+                <p className="text-xl font-bold text-purple-700 mt-1">Up to ₹5,00,000</p>
+              </div>
               <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-100/50">
                 <p className="text-xs text-slate-500 uppercase font-semibold">Interest Rate</p>
                 <p className="text-xl font-bold text-purple-700 mt-1">10.49% – 24% p.a.</p>

@@ -245,16 +245,22 @@ export default function AdminBlogForm() {
     }
   }, [isEdit, id]);
 
+  const sanitizeBlogSlug = (raw: string) =>
+    raw
+      .toLowerCase()
+      .trim()
+      .replace(/^\/?(?:blogs?\/)+/, "")
+      .replace(/^blog-/, "")
+      .replace(/[^a-z0-9\s-]/g, "-")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+
   // Auto-generate URL slug from title
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!isEdit || !slug) {
-      const generatedSlug = val
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-");
-      setSlug(generatedSlug);
+      setSlug(sanitizeBlogSlug(val));
     }
   };
 
@@ -382,11 +388,7 @@ export default function AdminBlogForm() {
     }
 
     const rawSlug = slug.trim() || title.trim();
-    const cleanSlug = rawSlug
-      .toLowerCase()
-      .replace(/[^a-z0-9-]/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
+    const cleanSlug = sanitizeBlogSlug(rawSlug);
 
     if (!title.trim() || !cleanSlug.trim() || !finalContent.trim()) {
       setError("Please fill in Article Title, URL Slug, and Content Body.");

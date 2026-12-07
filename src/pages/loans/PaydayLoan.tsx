@@ -24,7 +24,6 @@ import SEO from "@/Components/SEO";
 export default function PaydayLoan() {
   const [loanAmount, setLoanAmount] = useState(25000);
   const [tenureDays, setTenureDays] = useState(30);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Daily interest 1% per day
   const dailyRate = 0.01;
@@ -34,10 +33,6 @@ export default function PaydayLoan() {
   const gstOnFee = Math.round(processingFee * 0.18);
   const totalRepayment = loanAmount + totalInterest + processingFee + gstOnFee;
 
-  const toggleFaq = (index: number) => {
-    setOpenFaqIndex(openFaqIndex === index ? null : index);
-  };
-
   const faqs = [
     {
       q: "1. What is a Payday Loan?",
@@ -45,31 +40,43 @@ export default function PaydayLoan() {
     },
     {
       q: "2. How much can I borrow with a Payday Loan?",
-      a: "Waqt Money offers Payday Loans up to ₹1,00,000 (with ranges up to ₹2,00,000 for eligible profiles), depending on your monthly income and repayment capacity."
+      a: "Waqt Money offers Payday Loans from ₹5,000 up to ₹1,00,000 (with higher limits up to ₹2,00,000 for eligible repeat or high-income profiles), depending on your monthly income and repayment capacity."
     },
     {
       q: "3. What is the repayment tenure for a Payday Loan?",
-      a: "Tenures typically range from 15 to 45 days, aligned with your upcoming salary date."
+      a: "Repayment tenures typically range from 15 to 45 days, aligned with your upcoming salary date."
     },
     {
       q: "4. What is the Payday Loan interest rate and fee structure?",
-      a: "Interest is 1% per day, with a processing fee of 7% to 10% plus 18% GST on the fee."
+      a: "Interest is 1% per day (flat daily charge), with a processing fee of 7% to 10% plus 18% GST on the fee. All charges and APR details are disclosed upfront in your Key Fact Statement (KFS) before you accept the loan offer."
     },
     {
       q: "5. What documents are required for a Payday Loan Online application?",
-      a: "Aadhaar Card, PAN Card, recent salary slips, and 3 to 6 months of bank statements showing salary credits."
+      a: "Aadhaar Card, PAN Card, recent salary slips (1–3 months), and 3 to 6 months of bank statements showing salary credits."
     },
     {
       q: "6. Can I get a Payday Loan with a low credit score?",
-      a: "While credit history is evaluated, your regular salary credit and current repayment capacity play a significant role in approval."
+      a: "While credit history is evaluated, your regular salary credit, employment stability, and current repayment capacity play a significant role in approval."
     },
     {
       q: "7. How fast are Payday Loan funds disbursed?",
-      a: "Once your application and verification are complete and you accept the agreement, funds are disbursed directly to your bank account."
+      a: "Once your digital KYC and income verification are complete and you accept the loan agreement, approved funds are disbursed directly to your bank account."
     },
     {
       q: "8. Is a Payday Loan suitable for long-term borrowing?",
       a: "No. A Payday Loan is designed strictly for short-term financial gaps before payday. For multi-year needs, consider a Personal Loan or Business Loan."
+    },
+    {
+      q: "9. What is the minimum salary required for a payday loan?",
+      a: "To apply for a payday loan with Waqt Money, you generally need a minimum monthly salary of ₹25,000 credited directly into an active bank account, along with recent salary slips and 3 to 6 months of bank statements. Final eligibility and loan amount depend on your income stability, existing EMIs, and credit verification."
+    },
+    {
+      q: "10. Does Waqt Money charge any upfront fee before loan approval?",
+      a: "No. Waqt Money never asks for any advance approval fee, security deposit, or upfront payment before your loan is approved, and we never ask borrowers to transfer money to a personal UPI ID or individual bank account. All applicable charges—such as the 7%–10% processing fee plus 18% GST and daily interest—are clearly disclosed in your Key Fact Statement (KFS) before you accept the loan."
+    },
+    {
+      q: "11. How does a payday loan affect my CIBIL score?",
+      a: "As a credit facility issued through an RBI-registered NBFC (Waqt Finance Pvt. Ltd.), your payday loan account and repayment behaviour are reported to credit bureaus such as CIBIL. Repaying your loan on time helps maintain a positive credit history, whereas delayed or missed payments can attract late fees and lower your CIBIL score. Avoid applying with multiple lenders at the same time, as repeated hard inquiries can also dip your score temporarily."
     }
   ];
 
@@ -80,7 +87,7 @@ export default function PaydayLoan() {
       "name": "Waqt Money Payday Loan",
       "alternateName": "Salary Advance Loan",
       "loanType": "Payday Loan",
-      "description": "Urgent cash before your next salary. Get a Payday Loan of up to ₹1,00,000 with minimal documents, fast digital verification, and direct bank disbursal. Designed for salaried employees.",
+      "description": "Instant payday loans up to ₹1,00,000 for salaried employees in India. 100% digital process, 15–45 day tenure, upfront Key Fact Statement (KFS) charges, and direct bank disbursal via RBI-registered NBFC Waqt Finance Pvt Ltd.",
       "url": "https://waqtmoney.com/loans/payday-loan",
       "currency": "INR",
       "amount": {
@@ -95,18 +102,15 @@ export default function PaydayLoan() {
         "maxValue": 45,
         "unitCode": "DAY"
       },
-      "annualPercentageRate": {
+      "interestRate": {
         "@type": "QuantitativeValue",
         "value": 1,
-        "unitText": "% per day (flat daily charge)"
+        "unitText": "% per day (flat daily interest on principal)"
       },
-      "feesAndCommissionsSpecification": "Processing fee of 7%–10% plus 18% GST on the processing fee. All charges are disclosed before loan offer acceptance.",
+      "feesAndCommissionsSpecification": "Processing fee of 7%–10% plus 18% GST on the processing fee. Exact APR, interest, and total repayment are disclosed in the Key Fact Statement (KFS) prior to loan acceptance.",
       "requiredCollateral": "None — Unsecured Loan",
       "provider": {
-        "@type": "Organization",
-        "@id": "https://waqtmoney.com/#organization",
-        "name": "Waqt Money",
-        "url": "https://waqtmoney.com"
+        "@id": "https://waqtmoney.com/#financialservice"
       },
       "areaServed": {
         "@type": "Country",
@@ -114,12 +118,33 @@ export default function PaydayLoan() {
       },
       "audience": {
         "@type": "Audience",
-        "audienceType": "Salaried employees aged 21–58 years with regular monthly salary"
-      },
-      "eligibilityToApply": "Indian resident aged 21–58 years. Regular monthly salary credited to a bank account. Requires Aadhaar Card, PAN Card, salary slips, and 3–6 months bank statements."
+        "audienceType": "Salaried employees aged 21–58 years with minimum ₹25,000 monthly salary"
+      }
     },
     {
-      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://waqtmoney.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Loans",
+          "item": "https://waqtmoney.com/services"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Payday Loan",
+          "item": "https://waqtmoney.com/loans/payday-loan"
+        }
+      ]
+    },
+    {
       "@type": "FAQPage",
       "@id": "https://waqtmoney.com/loans/payday-loan#faq",
       "mainEntity": [
@@ -136,7 +161,7 @@ export default function PaydayLoan() {
           "name": "How much can I borrow with a Payday Loan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Waqt Money offers Payday Loans up to ₹1,00,000 (with ranges up to ₹2,00,000 for eligible profiles), depending on your monthly income and repayment capacity."
+            "text": "Waqt Money offers Payday Loans from ₹5,000 up to ₹1,00,000 (with higher limits up to ₹2,00,000 for eligible repeat or high-income profiles), depending on your monthly income and repayment capacity."
           }
         },
         {
@@ -144,7 +169,7 @@ export default function PaydayLoan() {
           "name": "What is the repayment tenure for a Payday Loan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tenures typically range from 15 to 45 days, aligned with your upcoming salary date."
+            "text": "Repayment tenures typically range from 15 to 45 days, aligned with your upcoming salary date."
           }
         },
         {
@@ -152,7 +177,7 @@ export default function PaydayLoan() {
           "name": "What is the Payday Loan interest rate and fee structure?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Interest is 1% per day (flat daily charge), with a processing fee of 7% to 10% plus 18% GST on the fee. All charges are disclosed before you accept the loan offer."
+            "text": "Interest is 1% per day (flat daily charge), with a processing fee of 7% to 10% plus 18% GST on the fee. All charges and APR details are disclosed upfront in your Key Fact Statement (KFS) before you accept the loan offer."
           }
         },
         {
@@ -160,7 +185,7 @@ export default function PaydayLoan() {
           "name": "What documents are required for a Payday Loan Online application?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Aadhaar Card, PAN Card, recent salary slips, and 3 to 6 months of bank statements showing salary credits."
+            "text": "Aadhaar Card, PAN Card, recent salary slips (1–3 months), and 3 to 6 months of bank statements showing salary credits."
           }
         },
         {
@@ -168,7 +193,7 @@ export default function PaydayLoan() {
           "name": "Can I get a Payday Loan with a low credit score?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "While credit history is evaluated, your regular salary credit and current repayment capacity play a significant role in approval."
+            "text": "While credit history is evaluated, your regular salary credit, employment stability, and current repayment capacity play a significant role in approval."
           }
         },
         {
@@ -176,7 +201,7 @@ export default function PaydayLoan() {
           "name": "How fast are Payday Loan funds disbursed?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Once your application and verification are complete and you accept the loan agreement, funds are disbursed directly to your bank account."
+            "text": "Once your digital KYC and income verification are complete and you accept the loan agreement, approved funds are disbursed directly to your bank account."
           }
         },
         {
@@ -186,30 +211,30 @@ export default function PaydayLoan() {
             "@type": "Answer",
             "text": "No. A Payday Loan is designed strictly for short-term financial gaps before payday. For multi-year needs, consider a Personal Loan or Business Loan."
           }
-        }
-      ]
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://waqtmoney.com"
         },
         {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Loans",
-          "item": "https://waqtmoney.com/services"
+          "@type": "Question",
+          "name": "What is the minimum salary required for a payday loan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To apply for a payday loan with Waqt Money, applicants generally need a minimum monthly salary of ₹25,000 credited directly into an active bank account, supported by recent salary slips and 3 to 6 months of bank statements. Final approval and loan amount depend on income stability and credit verification."
+          }
         },
         {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "Payday Loan",
-          "item": "https://waqtmoney.com/loans/payday-loan"
+          "@type": "Question",
+          "name": "Does Waqt Money charge any upfront fee before loan approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Waqt Money does not charge any advance approval fee or security deposit prior to loan approval, and never asks borrowers to transfer money to a personal UPI ID or individual account. Applicable processing fees (7% to 10% plus 18% GST) and interest terms are disclosed upfront in the Key Fact Statement (KFS)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does a payday loan affect my CIBIL score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Repayment history for loans issued through RBI-registered NBFC partner Waqt Finance Pvt. Ltd. is reported to credit bureaus such as CIBIL. Timely repayment helps maintain a positive credit record, while late or missed repayments can incur late charges and negatively impact your CIBIL score."
+          }
         }
       ]
     }
@@ -218,8 +243,8 @@ export default function PaydayLoan() {
   return (
     <>
       <SEO
-        title="Payday Loan Online – Quick Salary Advance Loan | Waqt Money"
-        description="Need cash before your next salary? Apply Payday Loan Online with Waqt Money. Quick eligibility check, minimal documents, and a fast salary advance loan process."
+        title="Apply for Instant Payday Loan – Up to ₹1,00,000 | Waqt Money"
+        description="Instant payday loans up to ₹1,00,000. 100% digital process, transparent fees, quick disbursal to your bank account after approval. Apply online today."
         keywords="Payday Loan, Payday Loan Online, Payday Loan India, Salary Advance Loan, Instant Payday Loan, Payday Loan Apply Online, Payday Loan Eligibility, Payday Loan Interest Rate, Emergency Salary Loan"
         canonicalUrl="https://waqtmoney.com/loans/payday-loan"
         schema={schema}
@@ -245,13 +270,13 @@ export default function PaydayLoan() {
         {/* Hero Section */}
         <section className="container mx-auto px-4 py-12 md:py-16 text-center max-w-4xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-purple-800 mb-5">
-            <Zap className="h-3.5 w-3.5" /> Instant Salary Advance
+            <Zap className="h-3.5 w-3.5" /> RBI-Registered NBFC (B.10.00143) • Instant Salary Advance
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight">
-            Payday Loan Online
+            Payday Loan Online in India – Instant Salary Advance
           </h1>
           <p className="mt-6 text-base md:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
-            Urgent cash before your next salary? Get a Payday Loan of up to ₹1,00,000, minimal documents, quick digital verification, and funds credited straight to your bank account.
+            Instant payday loans up to ₹1,00,000. 100% digital process, upfront KFS charges, fast disbursal straight to your bank account.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link to="/user/apply">
@@ -262,7 +287,7 @@ export default function PaydayLoan() {
             </Link>
             <a href="#estimator">
               <button className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/90 bg-white px-7 text-sm sm:text-base font-semibold text-slate-800 transition-all duration-200 hover:bg-purple-50/60 hover:border-purple-300 hover:text-purple-700 cursor-pointer shadow-2xs">
-                Check Your Eligibility →
+                Calculate Loan Cost →
               </button>
             </a>
           </div>
@@ -375,6 +400,68 @@ export default function PaydayLoan() {
           </div>
         </section>
 
+        {/* Static Representative Cost & KFS Table */}
+        <section className="container mx-auto px-4 pb-12 max-w-4xl">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-slate-900">
+                Payday Loan Interest Rate, Fees & Cost Example
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Before applying, review how daily interest and processing fees affect your total repayment. Every Waqt Money offer includes a Key Fact Statement (KFS) showing all charges upfront.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-purple-50/80 text-slate-900 border-b border-slate-200">
+                    <th className="py-3.5 px-4 font-bold">Particulars</th>
+                    <th className="py-3.5 px-4 font-bold">Example 1 (₹10,000 / 15 Days)</th>
+                    <th className="py-3.5 px-4 font-bold">Example 2 (₹25,000 / 30 Days)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-slate-900">Loan Amount (Principal)</td>
+                    <td className="py-3 px-4">₹10,000</td>
+                    <td className="py-3 px-4">₹25,000</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-slate-900">Tenure</td>
+                    <td className="py-3 px-4">15 Days</td>
+                    <td className="py-3 px-4">30 Days</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-slate-900">Daily Interest (1% per day)</td>
+                    <td className="py-3 px-4">₹1,500</td>
+                    <td className="py-3 px-4">₹7,500</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-slate-900">Processing Fee (8% illustrative)</td>
+                    <td className="py-3 px-4">₹800</td>
+                    <td className="py-3 px-4">₹2,000</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-slate-900">GST on Processing Fee (18%)</td>
+                    <td className="py-3 px-4">₹144</td>
+                    <td className="py-3 px-4">₹360</td>
+                  </tr>
+                  <tr className="bg-purple-50/40 font-bold text-slate-900">
+                    <td className="py-3.5 px-4">Total Payable on Due Date</td>
+                    <td className="py-3.5 px-4 text-purple-800">₹12,444</td>
+                    <td className="py-3.5 px-4 text-purple-800">₹34,860</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Note: Figures above are illustrative using an 8% processing fee (within our 7%–10% range). Your exact rate, fee, APR, and due date appear in your Key Fact Statement (KFS) prior to loan acceptance.
+            </p>
+          </div>
+        </section>
+
         {/* What is a Payday Loan? */}
         <section className="bg-white py-16 border-t border-purple-50">
           <div className="container mx-auto px-4 max-w-4xl space-y-6">
@@ -382,10 +469,10 @@ export default function PaydayLoan() {
               What is a Payday Loan?
             </h2>
             <p className="text-slate-600 leading-relaxed text-base">
-              A Payday Loan is a short-term, unsecured loan meant to help salaried individuals manage expenses that come up before their next paycheck. Unlike a traditional personal loan that may run for years, a Payday Loan India product is designed for a much shorter window — typically a matter of weeks — and is repaid once your salary is credited.
+              A Payday Loan is a short-term, unsecured loan meant to help salaried individuals manage expenses that come up before their next paycheck. Unlike a traditional personal loan that may run for years, a payday loan in India is designed for a much shorter window — typically a matter of weeks — and is repaid once your salary is credited.
             </p>
             <p className="text-slate-600 leading-relaxed text-base">
-              Also referred to as a Salary Advance Loan, it works on a simple principle: you access cash now against the income you know is arriving soon. Because it is an Unsecured Payday Loan, you do not need to pledge assets or collateral. Instead, eligibility is linked to your regular employment and monthly salary credit.
+              Also referred to as a Salary Advance Loan, it works on a simple principle: you access cash now against the income you know is arriving soon. Because it is an unsecured payday loan, you do not need to pledge assets or collateral. Instead, eligibility is linked to your regular employment and monthly salary credit.
             </p>
           </div>
         </section>
@@ -406,9 +493,9 @@ export default function PaydayLoan() {
               <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
                 <IndianRupee className="h-5 w-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Loan Amount</h3>
+              <h3 className="font-bold text-slate-900 text-base">Instant Loan Up to ₹1,00,000</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Borrow between ₹5,000 and ₹1,00,000 (up to ₹2,00,000 for top profiles), tailored to bridge short-term cash flow gaps.
+                Borrow between ₹5,000 and ₹1,00,000 (up to ₹2,00,000 for eligible repeat/high-income profiles) to handle urgent mid-month expenses without touching long-term savings.
               </p>
             </div>
 
@@ -416,29 +503,9 @@ export default function PaydayLoan() {
               <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
                 <Clock className="h-5 w-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Short Tenure</h3>
+              <h3 className="font-bold text-slate-900 text-base">Salary-Aligned 15–45 Day Tenure</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Repayment window generally spans 15 to 45 days, matching your upcoming salary date.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-2">
-              <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
-                <Scale className="h-5 w-5" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base">Transparent Charges</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Processing fee between 7% and 10% plus 18% GST. Daily interest calculated transparently at 1% per day.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-2">
-              <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
-                <CheckCircle2 className="h-5 w-5" />
-              </div>
-              <h3 className="font-bold text-slate-900 text-base">Minimal Documents</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Requires standard identity proof, address proof, salary slips, and recent bank statements.
+                Choose a short repayment window between 15 and 45 days aligned with your upcoming payday — clear the balance in one go instead of locking into multi-year EMIs.
               </p>
             </div>
 
@@ -446,9 +513,19 @@ export default function PaydayLoan() {
               <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
                 <Zap className="h-5 w-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Fully Digital</h3>
+              <h3 className="font-bold text-slate-900 text-base">100% Digital KYC & Fast Disbursal</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                From Payday Loan Apply Online to verification and disbursal, the process is completed digitally.
+                From online application to verification, complete your entire payday loan process in minutes using PAN, Aadhaar, salary slips, and bank statements. Approved funds are credited directly to your bank account.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+              <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
+                <Scale className="h-5 w-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-base">Transparent Pricing & Key Fact Statement (KFS)</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Flat 1% daily interest, 7%–10% processing fee + 18% GST, and exact repayment total are shown upfront in your Key Fact Statement before you accept — zero hidden fees or upfront approval charges.
               </p>
             </div>
 
@@ -456,9 +533,19 @@ export default function PaydayLoan() {
               <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
                 <UserCheck className="h-5 w-5" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">Payday Advance</h3>
+              <h3 className="font-bold text-slate-900 text-base">Income-First Eligibility (Low CIBIL Considered)</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Repaid in one lump sum when your salary is credited, avoiding multi-year EMI commitments.
+                We evaluate your active salary credits, employment stability, and current repayment capacity alongside your credit history — so a thin or moderate CIBIL score does not automatically disqualify you.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+              <div className="h-10 w-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mb-3">
+                <Building2 className="h-5 w-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-base">Backed by an RBI-Registered NBFC</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                All loans are sanctioned and disbursed directly in partnership with Waqt Finance Pvt. Ltd. (RBI NBFC Reg. No. B.10.00143) — following strict RBI digital lending, data privacy, and fair collection guidelines.
               </p>
             </div>
           </div>
@@ -646,6 +733,46 @@ export default function PaydayLoan() {
           </div>
         </section>
 
+        {/* Safe, RBI-Compliant Payday Borrowing */}
+        <section className="container mx-auto px-4 pt-14 max-w-5xl">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-purple-100 shadow-sm space-y-6">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 flex items-center gap-2.5">
+              <Building2 className="h-6 w-6 text-purple-600 shrink-0" />
+              Safe, RBI-Compliant Payday Borrowing with Waqt Money
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-5 text-sm text-slate-700 leading-relaxed">
+              <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100 space-y-1">
+                <h3 className="font-bold text-slate-900">RBI-Registered NBFC Lending</h3>
+                <p>
+                  Loans are issued by Waqt Finance Pvt. Ltd. (RBI NBFC Reg. No. B.10.00143), not unregulated third-party apps.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100 space-y-1">
+                <h3 className="font-bold text-slate-900">Zero Upfront Fee Policy</h3>
+                <p>
+                  Never pay advance approval fees or transfer money to personal UPI IDs or individual bank accounts.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100 space-y-1">
+                <h3 className="font-bold text-slate-900">Direct Bank-to-Bank Disbursal</h3>
+                <p>
+                  Approved funds are transferred directly into your verified salary bank account.
+                </p>
+              </div>
+              <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100 space-y-1">
+                <h3 className="font-bold text-slate-900">Grievance Redressal</h3>
+                <p>
+                  Dedicated customer support and{" "}
+                  <Link to="/grievance-redressal" className="text-purple-700 font-semibold underline hover:text-purple-900">
+                    Grievance Officer
+                  </Link>{" "}
+                  access in accordance with RBI Digital Lending Directions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* FAQs */}
         <section className="container mx-auto px-4 py-16 max-w-3xl">
           <h2 className="text-2xl md:text-3xl font-bold text-slate-900 text-center mb-8 flex items-center justify-center gap-2">
@@ -654,25 +781,100 @@ export default function PaydayLoan() {
           </h2>
 
           <div className="space-y-4">
-            {faqs.map((faq, index) => {
-              const isOpen = openFaqIndex === index;
-              return (
-                <div key={index} className="bg-white rounded-xl border border-slate-200 shadow-sm transition overflow-hidden">
-                  <button
-                    onClick={() => toggleFaq(index)}
-                    className="w-full text-left p-5 font-semibold text-slate-900 flex justify-between items-center gap-4 hover:bg-slate-50/80 transition"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronRight className={`h-5 w-5 text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-90 text-purple-600" : ""}`} />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/40">
-                      {faq.a}
-                    </div>
-                  )}
+            {faqs.map((faq, index) => (
+              <details
+                key={index}
+                className="group bg-white rounded-xl border border-slate-200 shadow-sm transition overflow-hidden"
+              >
+                <summary className="w-full text-left p-5 font-semibold text-slate-900 flex justify-between items-center gap-4 hover:bg-slate-50/80 transition cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span>{faq.q}</span>
+                  <ChevronRight className="h-5 w-5 text-slate-500 shrink-0 transition-transform duration-200 group-open:rotate-90 group-open:text-purple-600" />
+                </summary>
+                <div className="px-5 pb-5 pt-2 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/40">
+                  {faq.a}
                 </div>
-              );
-            })}
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Internal Links Hub */}
+        <section className="container mx-auto px-4 pb-16 max-w-5xl">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+            <h2 className="text-2xl font-bold text-slate-900">
+              Payday Loan Guides & Cities We Serve
+            </h2>
+            <div className="grid md:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-purple-700 mb-3">
+                  Related Payday Guides
+                </h3>
+                <ul className="space-y-2.5 text-sm">
+                  <li>
+                    <Link to="/blog/what-is-a-payday-loan-in-india-cost-eligibility-rates-2026" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      What Is a Payday Loan in India? Cost, Eligibility & Rates 2026
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog/apply-for-payday-loan-online-in-india" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      How to Apply for a Payday Loan Online in India
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog/payday-loan-in-india" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Payday Loan in India: Complete Guide
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog/salary-advance-loan-vs-payday-loan-key-differences-every-salaried-employee-should-know" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Salary Advance Loan vs Payday Loan: Key Differences
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog/personal-loan-vs-payday-loan-which-loan-is-right-for-your-financial-needs" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Personal Loan vs Payday Loan: Which Fits Your Need?
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog/payday-loan-hygiene-smart-repayments" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Payday Loan Hygiene: Smart Repayment Tips
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-purple-700 mb-3">
+                  Cities We Serve
+                </h3>
+                <ul className="space-y-2.5 text-sm">
+                  <li>
+                    <Link to="/loans/delhi" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Payday & Personal Loans in Delhi
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/loans/delhi-ncr" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Loans in Delhi NCR
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/loans/gurugram" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Loans in Gurugram
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/loans/noida-greater-noida" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Loans in Noida & Greater Noida
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/loans/ghaziabad" className="text-slate-700 hover:text-purple-700 hover:underline font-medium">
+                      Loans in Ghaziabad
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -683,12 +885,12 @@ export default function PaydayLoan() {
               Apply for Your Payday Loan Today
             </h2>
             <p className="text-purple-100 text-base md:text-lg leading-relaxed">
-              Don't let a few days before salary hold you back. Apply Payday Loan Online with Waqt Money and get a transparent, quick Salary Advance Loan when you need it most.
+              Don't let a few days before salary hold you back. Apply for a payday loan online with Waqt Money and get a transparent, quick Salary Advance Loan when you need it most.
             </p>
             <div className="pt-4 flex justify-center">
               <Link to="/user/apply">
                 <button className="h-12 px-8 rounded-xl bg-white text-purple-900 font-bold text-base hover:bg-purple-50 transition shadow-lg">
-                  Apply Payday Loan Online
+                  Apply for Payday Loan Online
                 </button>
               </Link>
             </div>
