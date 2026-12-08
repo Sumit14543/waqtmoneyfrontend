@@ -8,6 +8,13 @@ Options -Indexes
 DirectoryIndex index.html
 DirectorySlash Off
 
+# Permanent Subdomain Pass-Through (NEVER REMOVE)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(edi-api|testing-edi-api)\.waqtmoney\.com$ [NC]
+  RewriteRule ^ - [L]
+</IfModule>
+
 # 0. Anti-DDoS, Vulnerability Scanner & Sensitive File Protection Rules
 <IfModule mod_rewrite.c>
   RewriteEngine On
