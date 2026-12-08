@@ -78,16 +78,15 @@ DirectorySlash Off
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 
-  # Clean SPA Shell No Cache & Noindex (Dynamic transactional/auth/admin fallback)
+  # Clean SPA Shell No Cache (Dynamic routes & transactional fallback)
   <FilesMatch "^spa\.html$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
-    Header always set X-Robots-Tag "noindex, nofollow"
   </FilesMatch>
 
   # Transactional, Auth & Admin Routes: Never cache and prevent search indexing
-  <If "%{REQUEST_URI} =~ m#^/(apply|user(/|$)|login|repayment(/|$)|admin(/|$))#i">
+  <If "%{THE_REQUEST} =~ m#^[A-Z]+\s+/(apply|user|login|repayment|admin)(/|\?|\s|$)#i">
     Header always set Cache-Control "no-cache, no-store, must-revalidate"
     Header always set Pragma "no-cache"
     Header always set Expires "0"
