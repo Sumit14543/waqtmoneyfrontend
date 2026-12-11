@@ -94,14 +94,23 @@ async function runPrerender() {
   }
 
   // Preserve the clean Vite SPA shell (<div id="root"></div>) for dynamic routes like /user/apply and /repayment
+  // Strip homepage-only hero image preloads from spa.html so transactional/auth routes don't download unused hero assets
+  const indexHtmlPath = path.join(DIST_DIR, 'index.html');
+  const rawIndexHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
   const spaHtmlPath = path.join(DIST_DIR, 'spa.html');
-  fs.copyFileSync(path.join(DIST_DIR, 'index.html'), spaHtmlPath);
+  const rawSpaHtml = rawIndexHtml
+    .replace(/<link[^>]*rel="preload"[^>]*hero_banner_custom[^>]*>\s*/gi, '');
+  fs.writeFileSync(spaHtmlPath, rawSpaHtml, 'utf-8');
   console.log('Preserved clean SPA shell to dist/spa.html for dynamic client routes');
 
   const app = express();
-  // Always serve clean dist/spa.html so rendered routes (especially '/') never leak chunks or duplicate styles into subsequent routes
+  // Serve rawIndexHtml for '/' (keeps responsive hero preload on homepage only) and spaHtmlPath for all other routes
   app.use(express.static(DIST_DIR, { index: false }));
-  app.use((_req, res) => {
+  app.use((req, res) => {
+    if (req.path === '/') {
+      res.type('html').send(rawIndexHtml);
+      return;
+    }
     res.sendFile(spaHtmlPath);
   });
 
@@ -125,8 +134,8 @@ async function runPrerender() {
         await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
         await page.waitForSelector('#root > *', { timeout: 10000 });
 
-        // Clean duplicate <style> blocks (e.g. duplicate Sonner style tags) and clear initial scroll-reveal opacity: 0
-        await page.evaluate(() => {
+        // Clean duplicate <style> blocks, restore non-blocking Google Fonts, strip non-home hero preloads, and clear opacity: 0
+        await page.evaluate((currentRoute) => {
           const seenStyles = new Set();
           document.querySelectorAll('head style, body style').forEach((styleEl) => {
             const text = (styleEl.textContent || '').trim();
@@ -137,6 +146,21 @@ async function runPrerender() {
               seenStyles.add(text);
             }
           });
+
+          // Restore non-blocking Google Fonts media="print" (onload mutated it to "all" during Puppeteer render)
+          document.querySelectorAll('head link[rel="stylesheet"][href*="fonts.googleapis.com"]').forEach((fontLink) => {
+            if (!fontLink.closest('noscript')) {
+              fontLink.setAttribute('media', 'print');
+              fontLink.setAttribute('onload', "this.media='all'");
+            }
+          });
+
+          // Remove homepage hero preloads from non-home routes so they don't waste bandwidth
+          if (currentRoute !== '/') {
+            document.querySelectorAll('head link[rel="preload"][href*="hero_banner_custom"]').forEach((preloadLink) => {
+              preloadLink.remove();
+            });
+          }
 
           document.querySelectorAll('[style]').forEach((el) => {
             const styleAttr = el.getAttribute('style') || '';
@@ -150,7 +174,7 @@ async function runPrerender() {
               }
             }
           });
-        });
+        }, route);
 
         // Ensure any canonicals generated with localhost during prerender are rewritten to https://waqtmoney.com
         let html = await page.content();

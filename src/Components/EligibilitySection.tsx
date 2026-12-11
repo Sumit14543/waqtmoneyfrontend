@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 
 const eligible = [
   "Indian citizen aged 21–58 years",
@@ -21,12 +20,7 @@ const EligibilitySection = () => {
   return (
     <section id="eligibility" className="py-20">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14"
-        >
+        <div className="text-center mb-14">
           <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full mb-4">Eligibility</span>
           <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
             Who Can <span className="text-gradient">Apply?</span>
@@ -34,15 +28,10 @@ const EligibilitySection = () => {
           <p className="text-muted-foreground max-w-lg mx-auto">
             Check if you meet the basic requirements and keep your documents ready for a smooth application.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="bg-card rounded-2xl p-8 shadow-card"
-          >
+          <div className="bg-card rounded-2xl p-8 shadow-card">
             <h3 className="font-display text-lg font-bold mb-5 flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Check className="w-4 h-4 text-primary" />
@@ -59,14 +48,9 @@ const EligibilitySection = () => {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="bg-card rounded-2xl p-8 shadow-card"
-          >
+          <div className="bg-card rounded-2xl p-8 shadow-card">
             <h3 className="font-display text-lg font-bold mb-5 flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
                 <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +69,7 @@ const EligibilitySection = () => {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

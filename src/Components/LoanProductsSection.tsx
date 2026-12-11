@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Wallet, GraduationCap, Briefcase, Heart, Zap } from "lucide-react";
+import { ArrowRight, Wallet, Briefcase, Heart, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 const products = [
   {
@@ -48,12 +47,7 @@ const LoanProductsSection = () => {
   return (
     <section id="products" className="py-20">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14"
-        >
+        <div className="text-center mb-14">
           <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full mb-4">Our Products</span>
           <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
             Loan Solutions for <span className="text-gradient">Every Need</span>
@@ -61,16 +55,12 @@ const LoanProductsSection = () => {
           <p className="text-muted-foreground max-w-lg mx-auto">
             Whether it's personal, business, education, or medical — we have a tailored loan product just for you.
           </p>
-        </motion.div>
+        </div>
  
         <div className="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
-          {products.map((p, i) => (
-            <motion.div
+          {products.map((p) => (
+            <div
               key={p.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
               className="bg-card rounded-2xl p-7 shadow-card hover:shadow-card-hover transition-shadow group"
             >
               <div className={`w-12 h-12 rounded-xl ${p.color} flex items-center justify-center mb-4`}>
@@ -101,7 +91,7 @@ const LoanProductsSection = () => {
                 <span>Explore {p.title}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
 

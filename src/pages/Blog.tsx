@@ -24,8 +24,8 @@ interface Blog {
 }
 
 export default function Blog() {
-  const [blogs, setBlogs] = useState<Blog[]>(fallbackBlogs as unknown as Blog[]);
-  const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>(fallbackBlogs as unknown as Blog[]);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -46,7 +46,7 @@ export default function Blog() {
     let isMounted = true;
     const fetchBlogs = async () => {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
 
       try {
         const response = await fetch(`${API_BASE_URL}/blogs`, {

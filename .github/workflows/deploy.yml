@@ -80,6 +80,7 @@ jobs:
       - name: Deploy Frontend Files
         run: |
           rsync -avz \
+            --exclude=.htaccess \
             --exclude=backend \
             --exclude=api \
             --exclude=payday-api \

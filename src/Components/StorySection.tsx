@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 
 const promises = [
@@ -13,11 +12,7 @@ const StorySection = () => {
     <section id="our-story" className="py-20">
       <div className="container mx-auto px-4">
         <div className="bg-hero-gradient rounded-3xl p-8 md:p-14 grid md:grid-cols-2 gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
+          <div>
             <span className="inline-block bg-primary-foreground/20 text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full mb-4">Our Story</span>
             <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
               Empowering dreams, Strengthening bonds.
@@ -26,14 +21,9 @@ const StorySection = () => {
               Waqt Money is a customer-centric company committed to making credit simple, fast and transparent.
               Our goal is to support individuals' financial freedom by providing easy access to funds when they need it most.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="bg-card rounded-2xl p-8"
-          >
+          <div className="bg-card rounded-2xl p-8">
             <h3 className="font-display text-xl font-bold mb-5">Our Promises</h3>
             <ul className="space-y-4">
               {promises.map((p) => (
@@ -45,7 +35,7 @@ const StorySection = () => {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

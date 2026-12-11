@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import { Link } from "react-router-dom";
@@ -7,12 +6,7 @@ const CTASection = () => {
   return (
     <section className="py-20">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="bg-hero-gradient rounded-3xl p-8 md:p-14 flex flex-col md:flex-row items-center gap-10"
-        >
+        <div className="bg-hero-gradient rounded-3xl p-8 md:p-14 flex flex-col md:flex-row items-center gap-10">
           <div className="flex-1">
             <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
               When you need money, open the box
@@ -29,7 +23,7 @@ const CTASection = () => {
           <div className="flex-shrink-0">
             <img src={coinsStack} alt="Gold coins" loading="lazy" width={250} height={250} className="animate-float" />
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
