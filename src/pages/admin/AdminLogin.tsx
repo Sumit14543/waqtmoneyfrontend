@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ShieldAlert, Lock, Mail, Eye, EyeOff, KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { ShieldAlert, Lock, Mail, Eye, EyeOff, KeyRound, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
 import SEO from "@/Components/SEO";
 import { API_BASE_URL } from "@/config/api";
+import { getAdminToken, isTokenExpired, clearAdminSession } from "@/utils/adminAuth";
 
 const ALLOWED_DOMAINS = ["waqtfinance.com", "waqtmoney.in"];
 
@@ -24,6 +25,24 @@ export default function AdminLogin() {
   const [timer, setTimer] = useState(0);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const sessionExpiredMessage =
+    (location.state as { expired?: boolean; message?: string } | null)?.message ||
+    ((location.state as { expired?: boolean } | null)?.expired
+      ? "Your session has expired. Please log in again."
+      : "");
+
+  useEffect(() => {
+    const token = getAdminToken();
+    if (token) {
+      if (isTokenExpired(token)) {
+        clearAdminSession();
+      } else if (!location.state?.expired) {
+        navigate("/admin/dashboard", { replace: true });
+      }
+    }
+  }, [navigate, location.state]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -165,6 +184,13 @@ export default function AdminLogin() {
               Waqt Money Management Portal
             </p>
           </div>
+
+          {sessionExpiredMessage && !error && (
+            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-2.5">
+              <AlertCircle size={18} className="shrink-0 text-amber-600" />
+              <span>{sessionExpiredMessage}</span>
+            </div>
+          )}
 
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 text-sm font-medium">

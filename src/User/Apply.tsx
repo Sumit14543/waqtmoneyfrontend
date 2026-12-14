@@ -6,7 +6,13 @@ import Footer from "@/Components/Footer";
 import BrandLogo from "@/Components/BrandLogo";
 import SEO from "@/Components/SEO";
 
-import { API_BASE_URL, getApiHeaders, normalizeApiMessage } from "@/config/api";
+import {
+  API_BASE_URL,
+  CrmBlockedState,
+  extractCrmErrorState,
+  getApiHeaders,
+  normalizeApiMessage,
+} from "@/config/api";
 import { captureBackgroundLocation, initiateBackgroundLocationCapture, BackgroundLocationResult } from "@/utils/backgroundLocation";
 import { getDeviceInfo } from "@/utils/deviceInfo";
 
@@ -67,10 +73,57 @@ const Apply = () => {
   const [email, setEmail] = useState("");
   const [agree, setAgree] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<ApplyErrors>({});
+  const [crmBlocked, setCrmBlocked] = useState<CrmBlockedState | null>(null);
   const [loading, setLoading] = useState(false);
   const [resumePrompt, setResumePrompt] = useState(false);
   const [resumeLoading, setResumeLoading] = useState(false);
   const [savedApplicationId, setSavedApplicationId] = useState("");
+  const lastCheckedIdentityRef = useRef("");
+
+  useEffect(() => {
+    const cleanPhone = phone.replace(/\D/g, "").slice(-10);
+    const cleanEmail = email.trim();
+    const hasValidPhone = /^[6-9]\d{9}$/.test(cleanPhone);
+    const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+
+    if (!hasValidPhone && !hasValidEmail) return;
+
+    const storedPan = (sessionStorage.getItem("applyPan") || localStorage.getItem("applyPan") || "").trim().toUpperCase();
+    const identityKey = `${cleanPhone}|${cleanEmail.toLowerCase()}|${storedPan}`;
+    if (lastCheckedIdentityRef.current === identityKey) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        lastCheckedIdentityRef.current = identityKey;
+        const res = await fetch(`${API_BASE_URL}/check-active-application`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...(hasValidPhone ? { phone: cleanPhone } : {}),
+            ...(hasValidEmail ? { email: cleanEmail } : {}),
+            ...(storedPan ? { pan: storedPan } : {}),
+          }),
+          signal: controller.signal,
+        });
+        const data = await readJsonResponse(res);
+        const blockedState = extractCrmErrorState(data, res.status, "Application cannot proceed");
+        if (blockedState) {
+          setCrmBlocked(blockedState);
+          setFieldErrors((current) => ({ ...current, submit: blockedState.message }));
+        } else {
+          setCrmBlocked(null);
+        }
+      } catch {
+        // Ignore abort/network errors during background pre-check; submit check remains authoritative.
+      }
+    }, 450);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [phone, email]);
 
   const digitsOnly = (value: string) => value.replace(/\D/g, "");
 
@@ -477,6 +530,12 @@ const Apply = () => {
   };
 
   const processApplicationSubmission = async (gpsData: BackgroundLocationResult) => {
+    if (crmBlocked?.blocked) {
+      setLoading(false);
+      showError(crmBlocked.message);
+      return;
+    }
+
     setFieldErrors({});
 
     const applicationData = {
@@ -512,6 +571,12 @@ const Apply = () => {
 
       if (!appRes.ok) {
         setLoading(false);
+        const blockedState = extractCrmErrorState(appResult, appRes.status, "Application failed");
+        if (blockedState) {
+          setCrmBlocked(blockedState);
+          showError(blockedState.message);
+          return;
+        }
         showError(normalizeApiMessage(appResult.message, "Application failed"));
         return;
       }
@@ -1172,6 +1237,8 @@ const Apply = () => {
                       value={phone}
                       onChange={(e) => {
                         setPhone(digitsOnly(e.target.value).slice(0, 10));
+                        setCrmBlocked(null);
+                        lastCheckedIdentityRef.current = "";
                         clearFieldError("phone");
                       }}
                       onBlur={() => handleFieldBlur("phone")}
@@ -1195,6 +1262,8 @@ const Apply = () => {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
+                      setCrmBlocked(null);
+                      lastCheckedIdentityRef.current = "";
                       clearFieldError("email");
                     }}
                     onBlur={() => handleFieldBlur("email")}
@@ -1207,44 +1276,79 @@ const Apply = () => {
 
               </div>
 
-              <label className="mt-5 flex items-start gap-3 text-sm font-medium leading-6 text-[#52657d]">
-                <input
-                  ref={agreeRef}
-                  data-apply-control
-                  type="checkbox"
-                  autoComplete="off"
-                  checked={agree}
-                  onChange={() => {
-                    setAgree(!agree);
-                    clearFieldError("agree");
-                  }}
-                  onBlur={() => handleFieldBlur("agree")}
-                  className="mt-1 h-4 w-4 rounded border-[#b9c8dc] accent-[#8048e2]"
-                />
-                <span>
-                  I agree to the{" "}
-                  <Link to="/terms-conditions" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#155ed0] underline hover:opacity-80">
-                    Terms
-                  </Link>,{" "}
-                  <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#155ed0] underline hover:opacity-80">
-                    Privacy Policy
-                  </Link>,
-                  KYC checks, and OTP verification.
-                </span>
-              </label>
+              <div className="mt-5 rounded-xl border border-[#dfe7f2] bg-[#f8fafc] p-3.5 sm:p-4">
+                <label className="flex items-start gap-3 text-xs font-medium leading-5 text-[#3b4d63] sm:text-sm sm:leading-6">
+                  <input
+                    ref={agreeRef}
+                    data-apply-control
+                    type="checkbox"
+                    autoComplete="off"
+                    checked={agree}
+                    onChange={() => {
+                      setAgree(!agree);
+                      clearFieldError("agree");
+                    }}
+                    onBlur={() => handleFieldBlur("agree")}
+                    className="mt-1 h-4 w-4 shrink-0 rounded border-[#b9c8dc] accent-[#8048e2]"
+                  />
+                  <span>
+                    I hereby declare that all information provided by me is true, complete, and accurate, and I accept the{" "}
+                    <Link to="/terms-conditions" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#155ed0] underline hover:opacity-80">
+                      Terms &amp; Conditions
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#155ed0] underline hover:opacity-80">
+                      Privacy Policy
+                    </Link>{" "}
+                    of Waqt Money and its RBI-registered NBFC partner, <strong>Waqt Finance Pvt Ltd</strong>. I voluntarily provide my explicit consent to the following:
+                  </span>
+                </label>
+
+                <ul className="mt-2.5 max-h-44 list-disc space-y-1.5 overflow-y-auto border-t border-[#e5ecf5] pl-7 pr-1 pt-2.5 text-[11px] leading-relaxed text-[#52657d] sm:text-xs">
+                  <li>
+                    <strong>PAN Verification:</strong> I authorize Waqt Money, Waqt Finance Pvt Ltd, and their authorized KYC service providers to fetch, validate, and verify my Permanent Account Number (PAN) details from Income Tax Department / NSDL / government-authorized registries.
+                  </li>
+                  <li>
+                    <strong>Aadhaar &amp; DigiLocker e-KYC:</strong> I authorize the verification of my identity and address by fetching my Aadhaar / DigiLocker KYC details (including Name, Date of Birth, Gender, Photograph, and Address) through UIDAI, DigiLocker, or RBI-compliant KYC partners.
+                  </li>
+                  <li>
+                    <strong>Credit Bureau (CIBIL / CIC) Authorization:</strong> I authorize Waqt Finance Pvt Ltd and Waqt Money to obtain and review my Credit Information Report and Credit Score from RBI-licensed Credit Information Companies (TransUnion CIBIL, Experian, Equifax, and CRIF High Mark) for credit underwriting and loan reporting.
+                  </li>
+                  <li>
+                    <strong>Income, Employment &amp; Bank Verification:</strong> I consent to the verification of my employment details, official email, salary slips, bank account details, and bank statements for credit evaluation, disbursement, and repayment processing.
+                  </li>
+                  <li>
+                    <strong>Location, Device, Selfie &amp; Video KYC:</strong> I consent to the capture of my live location (GPS), device details, live photograph/selfie, and Video KYC recording strictly for identity authentication, KYC compliance, and fraud prevention.
+                  </li>
+                  <li>
+                    <strong>Communication &amp; Reference Contact:</strong> I authorize Waqt Money and Waqt Finance Pvt Ltd to send OTPs, loan documents, and repayment reminders via SMS, WhatsApp, Voice Call, and Email (overriding DND/NDNC preferences), and to reach my submitted references in accordance with RBI Digital Lending Guidelines if I remain unreachable during loan servicing.
+                  </li>
+                </ul>
+              </div>
               {renderFieldError("agree")}
-              {fieldErrors.submit && (
-                <p className="mt-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-600">
-                  {fieldErrors.submit}
-                </p>
+              {crmBlocked ? (
+                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-center text-sm font-semibold text-red-700 space-y-1">
+                  <p>{crmBlocked.message}</p>
+                  {crmBlocked.reapplyAfterFormatted && (
+                    <p className="text-xs font-bold text-red-800">
+                      Eligible to reapply after: {crmBlocked.reapplyAfterFormatted}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                fieldErrors.submit && (
+                  <p className="mt-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-600">
+                    {fieldErrors.submit}
+                  </p>
+                )
               )}
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || Boolean(crmBlocked?.blocked)}
                 className="mt-7 h-12 w-full rounded-lg bg-gradient-to-r from-[#8048e2] to-[#bd56e4] text-sm font-bold text-white shadow-[0_9px_18px_rgba(128,72,226,0.22)] transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loading ? "Sending OTP..." : "Send OTP"}
+                {loading ? "Sending OTP..." : crmBlocked?.blocked ? "Application Restricted" : "Send OTP"}
               </button>
             </div>
           </form>

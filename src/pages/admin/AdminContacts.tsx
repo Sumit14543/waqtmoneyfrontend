@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AdminLayout from "@/Components/admin/AdminLayout";
 import SEO from "@/Components/SEO";
 import { Mail, Phone, Calendar, User } from "lucide-react";
 import { API_BASE_URL } from "@/config/api";
+import { getAdminToken, handleAdminSessionExpired, isAuthErrorMessage } from "@/utils/adminAuth";
 
 interface ContactQuery {
   id: number;
@@ -14,23 +16,33 @@ interface ContactQuery {
 }
 
 export default function AdminContacts() {
+  const navigate = useNavigate();
   const [queries, setQueries] = useState<ContactQuery[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const fetchQueries = async () => {
     try {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       const response = await fetch(`${API_BASE_URL}/admin/contacts`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
+      if (response.status === 401 || response.status === 403) {
+        handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+        return;
+      }
+
       const data = await response.json();
       if (data.success) {
         setQueries(data.contacts);
       } else {
+        if (isAuthErrorMessage(data?.message)) {
+          handleAdminSessionExpired(navigate, data.message);
+          return;
+        }
         setError(data.message || "Failed to load contact queries");
       }
     } catch (err) {

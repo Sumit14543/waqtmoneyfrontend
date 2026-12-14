@@ -15,8 +15,9 @@ import {
   CreditCard,
   PieChart,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "@/config/api";
+import { getAdminToken, handleAdminSessionExpired, isAuthErrorMessage } from "@/utils/adminAuth";
 
 interface SummaryData {
   applicationsCount: number;
@@ -38,6 +39,7 @@ interface SummaryData {
 }
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [summary, setSummary] = useState<SummaryData>({
     applicationsCount: 0,
     heroLeadsCount: 0,
@@ -52,17 +54,26 @@ export default function AdminDashboard() {
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const token = localStorage.getItem("admin_token");
+        const token = getAdminToken();
         const response = await fetch(`${API_BASE_URL}/admin/summary`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
+        if (response.status === 401 || response.status === 403) {
+          handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+          return;
+        }
+
         const data = await response.json();
         if (data.success) {
           setSummary(data.summary);
         } else {
+          if (isAuthErrorMessage(data?.message)) {
+            handleAdminSessionExpired(navigate, data.message);
+            return;
+          }
           setError(data.message || "Failed to load dashboard summary");
         }
       } catch (err) {
@@ -73,7 +84,7 @@ export default function AdminDashboard() {
     };
 
     fetchSummary();
-  }, []);
+  }, [navigate]);
 
   const statsCards = [
     {

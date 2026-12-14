@@ -127,9 +127,11 @@ const SelfieUpload = ({ file, error, onCapture }: SelfieUploadProps) => {
       return;
     }
 
+    const maxDim = 2000;
+    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
 
     const context = canvas.getContext("2d");
     if (!context) {
@@ -153,7 +155,7 @@ const SelfieUpload = ({ file, error, onCapture }: SelfieUploadProps) => {
         stopCamera();
       },
       "image/jpeg",
-      0.92
+      0.85
     );
   };
 

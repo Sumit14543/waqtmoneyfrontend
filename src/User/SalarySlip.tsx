@@ -7,6 +7,7 @@ import UserProgress from "./UserProgress";
 import SelfieUpload from "./SelfieUpload";
 
 import { API_BASE_URL, getApiHeaders } from "@/config/api";
+import { compressImageIfNeeded, createUploadBatches } from "@/utils/uploadHelper";
 
 type DocumentRequirement = {
   id: string;
@@ -82,6 +83,7 @@ const SalarySlip = () => {
   const [files, setFiles] = useState<Record<string, File | null>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
 
   const handleFileChange = (documentId: string, fileList: FileList | null) => {
     setFiles((currentFiles) => ({
@@ -125,6 +127,7 @@ const SalarySlip = () => {
 
     setLoading(true);
     setError("");
+    setUploadStatus("Preparing documents...");
 
     try {
       try {
@@ -140,56 +143,84 @@ const SalarySlip = () => {
       const selectedDocuments = documentRequirements.filter(
         (document) => files[document.id] && document.label.trim()
       );
-      const formData = new FormData();
 
-      formData.append("id", applicationId);
-      formData.append("applicationMobile", applicationMobile);
-      formData.append("applicationEmail", applicationEmail);
-      formData.append("applicationPan", applicationPan);
-      formData.append("applicationUploadToken", applicationUploadToken);
-      formData.append("current_step", "documents_uploaded");
-      formData.append(
-        "documentTypes",
-        JSON.stringify(
-          selectedDocuments.map(({ id, label }) => ({
-            id,
-            label: label.trim(),
-            custom: false,
-          }))
-        )
+      setUploadStatus("Optimizing images for fast upload...");
+      const preparedItems = await Promise.all(
+        selectedDocuments.map(async (document) => {
+          const originalFile = files[document.id]!;
+          const preparedFile = await compressImageIfNeeded(originalFile);
+          return {
+            id: document.id,
+            label: document.label.trim(),
+            file: preparedFile,
+          };
+        })
       );
 
-      selectedDocuments.forEach((document) => {
-        const file = files[document.id];
-        if (file) formData.append("files", file);
-      });
+      const batches = createUploadBatches(preparedItems);
+      let lastResult: { data?: { nextPath?: string }; message?: string } = {};
 
-      const response = await fetch(`${API_BASE_URL}/application/upload-docs`, {
-        method: "POST",
-        credentials: "include",
-        headers: getApiHeaders(),
-        body: formData,
-      });
-      const result = await readJsonResponse(response);
+      for (let batchIndex = 0; batchIndex < batches.length; batchIndex += 1) {
+        const batch = batches[batchIndex];
+        const isFinalBatch = batchIndex === batches.length - 1;
+        setUploadStatus(
+          batches.length > 1
+            ? `Uploading batch ${batchIndex + 1} of ${batches.length}...`
+            : "Uploading documents..."
+        );
 
-      if (!response.ok) {
-        const message = result.message || "Document upload failed";
+        const formData = new FormData();
+        formData.append("id", applicationId);
+        formData.append("applicationMobile", applicationMobile);
+        formData.append("applicationEmail", applicationEmail);
+        formData.append("applicationPan", applicationPan);
+        formData.append("applicationUploadToken", applicationUploadToken);
+        formData.append("current_step", isFinalBatch ? "documents_uploaded" : "upload_docs");
+        formData.append(
+          "documentTypes",
+          JSON.stringify(
+            batch.map(({ id, label }) => ({
+              id,
+              label,
+              custom: false,
+            }))
+          )
+        );
 
-        if (response.status === 401 && message === sessionExpiredMessage) {
-          setError("Application session could not be synced. Please go back to References, submit again, then upload documents.");
+        batch.forEach((item) => {
+          formData.append("files", item.file);
+        });
+
+        const response = await fetch(`${API_BASE_URL}/application/upload-docs`, {
+          method: "POST",
+          credentials: "include",
+          headers: getApiHeaders(),
+          body: formData,
+        });
+        const result = await readJsonResponse(response);
+
+        if (!response.ok) {
+          const message = result.message || "Document upload failed";
+
+          if (response.status === 401 && message === sessionExpiredMessage) {
+            setError("Application session could not be synced. Please go back to References, submit again, then upload documents.");
+            return;
+          }
+
+          setError(message);
           return;
         }
 
-        setError(message);
-        return;
+        lastResult = result;
       }
 
-      navigate(result.data?.nextPath || "/user/customer-video-kyc");
+      navigate(lastResult.data?.nextPath || "/user/customer-video-kyc");
     } catch (fetchError) {
       console.error("Document upload error:", fetchError);
       setError("Upload request could not reach the server. Please try again.");
     } finally {
       setLoading(false);
+      setUploadStatus("");
     }
   };
 
@@ -263,7 +294,7 @@ const SalarySlip = () => {
               disabled={loading}
               className="mt-2 h-[52px] w-full rounded-lg bg-gradient-to-r from-[#8048e2] to-[#bd56e4] text-sm font-bold text-white shadow-[0_9px_18px_rgba(128,72,226,0.22)] transition hover:opacity-90 disabled:opacity-60"
             >
-              {loading ? "Uploading..." : "Submit"}
+              {loading ? (uploadStatus || "Uploading...") : "Submit"}
             </button>
           </div>
         </form>

@@ -30,6 +30,7 @@ import {
   AlignRight
 } from "lucide-react";
 import { API_BASE_URL, getBlogImageUrl } from "@/config/api";
+import { compressImageIfNeeded } from "@/utils/uploadHelper";
 import { fallbackBlogs } from "@/data/mockBlogs";
 import { getLocalBlogs, saveLocalBlog, LocalBlog } from "@/utils/blogStorage";
 
@@ -447,10 +448,15 @@ export default function AdminBlogForm() {
       formData.append("content", finalContent);
 
       if (imageFile) {
-        formData.append("image", imageFile);
+        const preparedCover = await compressImageIfNeeded(imageFile);
+        formData.append("image", preparedCover);
       }
 
-      const token = localStorage.getItem("admin_token") || localStorage.getItem("adminToken");
+      const token =
+        localStorage.getItem("admin_token") ||
+        localStorage.getItem("adminToken") ||
+        sessionStorage.getItem("admin_token") ||
+        sessionStorage.getItem("adminToken");
       const headers: Record<string, string> = {};
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
@@ -467,29 +473,36 @@ export default function AdminBlogForm() {
 
       const data = await response.json().catch(() => null);
 
-      if (response.ok && data?.success) {
-        backendSuccess = true;
-        if (data.blog?.image) {
-          blogPayload.image = data.blog.image;
-        }
+      if (!response.ok || !data?.success) {
+        setLoading(false);
+        setError(
+          response.status === 401
+            ? "Admin session expired. Please log out and log in again to publish."
+            : data?.message || "Failed to publish blog to server database. Please try again."
+        );
+        return;
+      }
+
+      backendSuccess = true;
+      if (data.blog?.image) {
+        blogPayload.image = data.blog.image;
+      }
+      if (data.blog?.slug) {
+        blogPayload.slug = data.blog.slug;
       }
     } catch (err) {
-      console.warn("Backend API not reachable for blog upload, using resilient local storage save fallback:", err);
+      console.error("Blog save API error:", err);
+      setLoading(false);
+      setError("Could not reach server to save blog to database. Please try again.");
+      return;
     }
 
-    // Always persist to local cache so user's work is never lost
-    saveLocalBlog(blogPayload);
+    if (backendSuccess) {
+      saveLocalBlog(blogPayload);
+    }
 
     setLoading(false);
-    if (backendSuccess) {
-      setSuccess(isEdit ? "Blog article updated successfully!" : "New blog article published successfully!");
-    } else {
-      setSuccess(
-        isEdit
-          ? "Blog article updated successfully! (Saved to local database)"
-          : "New blog article published successfully! (Saved to local database)"
-      );
-    }
+    setSuccess(isEdit ? "Blog article updated successfully!" : "New blog article published successfully!");
 
     setTimeout(() => navigate("/admin/blogs"), 1200);
   };

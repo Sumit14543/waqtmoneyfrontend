@@ -7,7 +7,12 @@ import Footer from "@/Components/Footer";
 import UserProgress from "./UserProgress";
 import { useNavigate } from "react-router-dom";
 
-import { API_BASE_URL, getApiHeaders } from "@/config/api";
+import {
+  API_BASE_URL,
+  CrmBlockedState,
+  extractCrmErrorState,
+  getApiHeaders,
+} from "@/config/api";
 import { persistApplicationId, recoverOrGetApplicationId } from "@/utils/sessionHelper";
 
 const KycAadhaar = () => {
@@ -16,6 +21,7 @@ const KycAadhaar = () => {
   const [applicantName, setApplicantName] = useState("");
   const [aadhaarMasked, setAadhaarMasked] = useState(() => sessionStorage.getItem("aadhaarMasked") || "");
   const [error, setError] = useState("");
+  const [crmBlocked, setCrmBlocked] = useState<CrmBlockedState | null>(null);
   const [loading, setLoading] = useState(false);
   const [skipLoading, setSkipLoading] = useState(false);
 
@@ -245,6 +251,7 @@ const KycAadhaar = () => {
     }
 
     setAadhaar(cleaned);
+    setCrmBlocked(null);
   };
 
   const maskAadhaar = (value: string) => {
@@ -351,6 +358,13 @@ const KycAadhaar = () => {
       });
 
       const result = await readJsonResponse(response);
+
+      const blockedState = extractCrmErrorState(result, response.status, "Failed to save Aadhaar");
+      if (blockedState) {
+        setCrmBlocked(blockedState);
+        showError(blockedState.message);
+        return;
+      }
 
       if (!response.ok) {
         showError(result.message || "Failed to save Aadhaar");
@@ -471,10 +485,21 @@ const KycAadhaar = () => {
             </div>
 
            
-            {error && (
-              <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
-                {error}
-              </p>
+            {crmBlocked ? (
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 space-y-1">
+                <p className="font-semibold">{crmBlocked.message}</p>
+                {crmBlocked.reapplyAfterFormatted && (
+                  <p className="text-xs font-bold text-red-800">
+                    Eligible to reapply after: {crmBlocked.reapplyAfterFormatted}
+                  </p>
+                )}
+              </div>
+            ) : (
+              error && (
+                <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                  {error}
+                </p>
+              )
             )}
 
           {/* INPUT */}
@@ -497,10 +522,10 @@ const KycAadhaar = () => {
           {/* BUTTON */}
           <button
             onClick={handleSubmit}
-            disabled={loading || skipLoading}
-            className="mt-5 h-[52px] w-full rounded-lg bg-gradient-to-r from-[#8048e2] to-[#bd56e4] text-sm font-bold text-white shadow-[0_9px_18px_rgba(128,72,226,0.22)] transition hover:opacity-90 disabled:opacity-60"
+            disabled={loading || skipLoading || Boolean(crmBlocked?.blocked)}
+            className="mt-5 h-[52px] w-full rounded-lg bg-gradient-to-r from-[#8048e2] to-[#bd56e4] text-sm font-bold text-white shadow-[0_9px_18px_rgba(128,72,226,0.22)] transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading ? "Saving..." : "Continue"}
+            {loading ? "Saving..." : crmBlocked?.blocked ? "Application Restricted" : "Continue"}
           </button>
           </div>
 

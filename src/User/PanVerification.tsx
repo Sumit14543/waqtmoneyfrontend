@@ -5,7 +5,12 @@ import Footer from "@/Components/Footer";
 import { useNavigate } from "react-router-dom";
 import UserProgress from "./UserProgress";
 
-import { API_BASE_URL, getApiHeaders } from "@/config/api";
+import {
+  API_BASE_URL,
+  CrmBlockedState,
+  extractCrmErrorState,
+  getApiHeaders,
+} from "@/config/api";
 import { getStoredApplicationId, persistApplicationId } from "@/utils/sessionHelper";
 
 const getApplicationId = () => getStoredApplicationId();
@@ -22,6 +27,7 @@ const PanVerification = () => {
   const [fatherName, setFatherName] = useState("");
   const [gender, setGender] = useState("");
   const [errors, setErrors] = useState<PanErrors>({});
+  const [crmBlocked, setCrmBlocked] = useState<CrmBlockedState | null>(null);
   const [loading, setLoading] = useState(false);
   const [skipLoading, setSkipLoading] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
@@ -106,8 +112,14 @@ const PanVerification = () => {
         })
           .then(async (res) => {
             const data = await readJsonResponse(res);
+            const blockedState = extractCrmErrorState(data, res.status, "PAN verification failed");
+            if (blockedState) {
+              setCrmBlocked(blockedState);
+              throw new Error(blockedState.message);
+            }
             if (!res.ok) throw new Error(data.message || "PAN verification failed");
             if (data.invalidResponse) throw new Error(data.message);
+            setCrmBlocked(null);
             return data;
           })
           .then((result) => {
@@ -176,6 +188,7 @@ const PanVerification = () => {
     }
 
     setPan(result);
+    setCrmBlocked(null);
     setIsVerified(false);
     setShowConfirmation(false);
     setName("");
@@ -205,12 +218,13 @@ const PanVerification = () => {
   };
 
   const handleConfirmPan = () => {
+    if (crmBlocked?.blocked) return;
     if (!validate()) return;
     navigate("/user/kyc-aadhaar");
   };
 
   const handleSkipPan = async () => {
-    if (loading || skipLoading) return;
+    if (loading || skipLoading || crmBlocked?.blocked) return;
 
     const applicationId = getApplicationId();
 
@@ -316,7 +330,18 @@ const PanVerification = () => {
                     readOnly={loading || skipLoading}
                   />
 
-                  {errors.pan && <p className="mt-1 text-sm text-red-500">{errors.pan}</p>}
+                  {crmBlocked ? (
+                    <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 space-y-1">
+                      <p className="font-semibold">{crmBlocked.message}</p>
+                      {crmBlocked.reapplyAfterFormatted && (
+                        <p className="text-xs font-bold text-red-800">
+                          Eligible to reapply after: {crmBlocked.reapplyAfterFormatted}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    errors.pan && <p className="mt-1 text-sm text-red-500">{errors.pan}</p>
+                  )}
                 </div>
 
                 <div>

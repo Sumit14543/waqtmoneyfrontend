@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AdminLayout from "@/Components/admin/AdminLayout";
 import SEO from "@/Components/SEO";
 import { Search, Eye, Filter, ChevronLeft, ChevronRight, Download, Calendar, RotateCcw } from "lucide-react";
 import { API_BASE_URL } from "@/config/api";
 import { getStepMeta } from "@/utils/stepHelper";
+import { getAdminToken, handleAdminSessionExpired, isAuthErrorMessage } from "@/utils/adminAuth";
 
 interface Lead {
   id: number;
@@ -20,6 +21,7 @@ interface Lead {
 }
 
 export default function AdminLeads() {
+  const navigate = useNavigate();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -39,7 +41,7 @@ export default function AdminLeads() {
     setLoading(true);
     setError("");
     try {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       const url = new URL(`${API_BASE_URL}/admin/leads`);
       url.searchParams.append("page", String(page));
       url.searchParams.append("limit", String(limit));
@@ -54,11 +56,20 @@ export default function AdminLeads() {
         },
       });
 
+      if (response.status === 401 || response.status === 403) {
+        handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+        return;
+      }
+
       const data = await response.json();
       if (data.success) {
         setLeads(data.leads);
         setTotalCount(data.totalCount);
       } else {
+        if (isAuthErrorMessage(data?.message)) {
+          handleAdminSessionExpired(navigate, data.message);
+          return;
+        }
         setError(data.message || "Failed to load leads list");
       }
     } catch (err) {
@@ -66,7 +77,7 @@ export default function AdminLeads() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, appliedSearch, loanType, startDate, endDate]);
+  }, [page, limit, appliedSearch, loanType, startDate, endDate, navigate]);
 
   useEffect(() => {
     fetchLeads();

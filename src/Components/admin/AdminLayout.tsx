@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutGrid,
@@ -15,23 +15,83 @@ import {
   Clock,
   ChevronLeft
 } from "lucide-react";
+import {
+  getAdminToken,
+  getAdminUsername,
+  isTokenExpired,
+  handleAdminSessionExpired,
+  setupAdminAuthInterceptor,
+  verifyAdminSessionApi,
+  clearAdminSession,
+} from "@/utils/adminAuth";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [currentTime, setCurrentTime] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
-  useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    const storedUser = localStorage.getItem("admin_username");
-    if (!token) {
-      navigate("/admin");
-    } else {
-      setUsername(storedUser || "Waqt Admin");
+  const checkAuth = useCallback(() => {
+    const token = getAdminToken();
+    if (!token || isTokenExpired(token)) {
+      setIsAuthenticated(false);
+      handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+      return false;
     }
+    setIsAuthenticated(true);
+    setUsername(getAdminUsername());
+    return true;
   }, [navigate]);
+
+  useEffect(() => {
+    // 1. Initial proactive validation
+    const valid = checkAuth();
+    if (!valid) return;
+
+    // 2. Setup global fetch interceptor to catch any 401/403 responses
+    setupAdminAuthInterceptor(navigate);
+
+    // 3. Listen for session expiration events
+    const onSessionExpired = (e: Event) => {
+      setIsAuthenticated(false);
+      const customEvent = e as CustomEvent;
+      navigate("/admin", {
+        replace: true,
+        state: { expired: true, message: customEvent.detail?.message || "Your session has expired. Please log in again." },
+      });
+    };
+    window.addEventListener("admin_session_expired", onSessionExpired);
+
+    // 4. Proactive interval: check JWT expiration every 5 seconds
+    const interval = setInterval(() => {
+      checkAuth();
+    }, 5000);
+
+    // 5. Re-check immediately when tab gains focus or visibility returns
+    const onFocus = () => checkAuth();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkAuth();
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // 6. Periodic backend verification (every 60 seconds)
+    const backendCheckInterval = setInterval(() => {
+      verifyAdminSessionApi(navigate);
+    }, 60000);
+
+    return () => {
+      window.removeEventListener("admin_session_expired", onSessionExpired);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      clearInterval(interval);
+      clearInterval(backendCheckInterval);
+    };
+  }, [checkAuth, navigate]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -53,9 +113,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    localStorage.removeItem("admin_username");
-    navigate("/admin");
+    clearAdminSession();
+    navigate("/admin", { replace: true });
   };
 
   const navLinks = [

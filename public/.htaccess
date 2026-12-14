@@ -157,7 +157,8 @@ DirectorySlash Off
   RewriteRule ^ index.html [L]
 
   # Transactional, Auth & Admin Routes -> always serve clean SPA shell (even if a legacy directory exists)
-  RewriteCond %{REQUEST_URI} ^/(apply|user(?:/|$)|login|repayment(?:/|$)|admin(?:/|$)) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/(apply(?:/|$)|user(?:/|$)|login(?:/|$)|repayment(?:/|$)|admin(?:/|$)) [NC]
   RewriteRule ^ /spa.html [L]
 
   # Serve existing physical static files directly

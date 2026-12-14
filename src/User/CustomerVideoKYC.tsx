@@ -5,7 +5,12 @@ import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import UserProgress from "./UserProgress";
 
-import { API_BASE_URL, getApiHeaders } from "@/config/api";
+import {
+  API_BASE_URL,
+  CrmBlockedState,
+  extractCrmErrorState,
+  getApiHeaders,
+} from "@/config/api";
 
 const getStoredApplicationId = () =>
   sessionStorage.getItem("applicationId") || localStorage.getItem("applicationId") || "";
@@ -83,6 +88,7 @@ const VideoVerification: React.FC = () => {
   const [seconds, setSeconds] = useState(20);
   const [customerName, setCustomerName] = useState("");
   const [error, setError] = useState("");
+  const [crmBlocked, setCrmBlocked] = useState<CrmBlockedState | null>(null);
   const [loading, setLoading] = useState(false);
 
   const phrase =
@@ -237,18 +243,29 @@ const VideoVerification: React.FC = () => {
 
     chunksRef.current = [];
 
-    const recorder = new MediaRecorder(mediaStream);
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(mediaStream, {
+        videoBitsPerSecond: 750000,
+        audioBitsPerSecond: 64000,
+      });
+    } catch {
+      recorder = new MediaRecorder(mediaStream);
+    }
     mediaRecorderRef.current = recorder;
 
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunksRef.current.push(event.data);
     };
 
+    const mimeType = recorder.mimeType || chunksRef.current[0]?.type || "video/webm";
+    const fileExtension = mimeType.includes("mp4") ? "mp4" : "webm";
+
     recorder.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: "video/webm" });
+      const blob = new Blob(chunksRef.current, { type: mimeType });
       const url = URL.createObjectURL(blob);
       setVideoBlob(blob);
-      setVideoFileName("customer-video-kyc.webm");
+      setVideoFileName(`customer-video-kyc.${fileExtension}`);
       setVideoUrl(url);
 
       stopCamera();
@@ -344,6 +361,13 @@ const VideoVerification: React.FC = () => {
       const result = await readJsonResponse(response);
 
       if (!response.ok) {
+        const blockedState = extractCrmErrorState(result, response.status, "Video KYC upload failed");
+        if (blockedState) {
+          setCrmBlocked(blockedState);
+          setError(blockedState.message);
+          return;
+        }
+
         const message = result.message || "Video KYC upload failed";
 
         if (response.status === 401 && message === sessionExpiredMessage) {
@@ -457,10 +481,21 @@ const VideoVerification: React.FC = () => {
             </div>
           )}
 
-          {error && (
-            <p className="mt-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-600">
-              {error}
-            </p>
+          {crmBlocked ? (
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700 space-y-1">
+              <p className="font-semibold">{crmBlocked.message}</p>
+              {crmBlocked.reapplyAfterFormatted && (
+                <p className="text-xs font-bold text-red-800">
+                  Eligible to reapply after: {crmBlocked.reapplyAfterFormatted}
+                </p>
+              )}
+            </div>
+          ) : (
+            error && (
+              <p className="mt-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-600">
+                {error}
+              </p>
+            )
           )}
 
           <div className="mt-5 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-4">
@@ -497,11 +532,11 @@ const VideoVerification: React.FC = () => {
                 <button
                   type="button"
                   onClick={submitVideo}
-                  disabled={loading}
-                  className="flex justify-center gap-2 rounded-full bg-green-600 px-6 py-3 text-base font-bold text-white shadow-lg hover:bg-green-700 sm:px-7 sm:py-4 sm:text-lg"
+                  disabled={loading || Boolean(crmBlocked?.blocked)}
+                  className="flex justify-center gap-2 rounded-full bg-green-600 px-6 py-3 text-base font-bold text-white shadow-lg hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed sm:px-7 sm:py-4 sm:text-lg"
                 >
                   <Upload className="w-5 h-5" />
-                  {loading ? "Uploading..." : "Submit Video"}
+                  {loading ? "Uploading..." : crmBlocked?.blocked ? "Application Restricted" : "Submit Video"}
                 </button>
               </>
             )}

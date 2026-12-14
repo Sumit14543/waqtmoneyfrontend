@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import AdminLayout from "@/Components/admin/AdminLayout";
 import SEO from "@/Components/SEO";
+import { getAdminToken, handleAdminSessionExpired, isAuthErrorMessage } from "@/utils/adminAuth";
 import {
   ArrowLeft,
   User,
@@ -89,6 +90,7 @@ interface LeadDetail {
 
 export default function AdminLeadDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [lead, setLead] = useState<LeadDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -100,12 +102,17 @@ export default function AdminLeadDetail() {
 
   const fetchLeadDetails = useCallback(async () => {
     try {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       const response = await fetch(`${API_BASE_URL}/admin/leads/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
+
+      if (response.status === 401 || response.status === 403) {
+        handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+        return;
+      }
 
       const data = await response.json();
       if (data.success && data.lead) {
@@ -113,6 +120,10 @@ export default function AdminLeadDetail() {
         setCurrentStep(data.lead.current_step || "basic_details");
         setLeadVisible(data.lead.lead_visible === 1);
       } else {
+        if (isAuthErrorMessage(data?.message)) {
+          handleAdminSessionExpired(navigate, data.message);
+          return;
+        }
         setError(data.message || "Failed to load lead details");
       }
     } catch (err) {
@@ -120,7 +131,7 @@ export default function AdminLeadDetail() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, navigate]);
 
   useEffect(() => {
     fetchLeadDetails();
@@ -133,7 +144,7 @@ export default function AdminLeadDetail() {
     setError("");
 
     try {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       const response = await fetch(`${API_BASE_URL}/admin/leads/${id}/status`, {
         method: "POST",
         headers: {
@@ -146,11 +157,20 @@ export default function AdminLeadDetail() {
         }),
       });
 
+      if (response.status === 401 || response.status === 403) {
+        handleAdminSessionExpired(navigate, "Your session has expired. Please log in again.");
+        return;
+      }
+
       const data = await response.json();
       if (data.success) {
         setSaveSuccess("Lead status updated successfully");
         fetchLeadDetails();
       } else {
+        if (isAuthErrorMessage(data?.message)) {
+          handleAdminSessionExpired(navigate, data.message);
+          return;
+        }
         setError(data.message || "Failed to update lead status");
       }
     } catch (err) {
