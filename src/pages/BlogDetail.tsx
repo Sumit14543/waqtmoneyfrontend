@@ -615,7 +615,7 @@ export default function BlogDetail() {
                       <p className="mt-0.5">
                         Published by Waqt Money in partnership with RBI-Registered NBFC{" "}
                         <strong className="text-slate-800">Waqt Finance Pvt. Ltd.</strong> (RBI NBFC Reg. No.{" "}
-                        <strong className="text-slate-800">B.10.00143</strong> | CIN: U65923DL2022PTC396001).
+                        <strong className="text-slate-800">B.10.00143</strong> | CIN: U67120RJ1995PTC009521).
                       </p>
                     </div>
                     <Link

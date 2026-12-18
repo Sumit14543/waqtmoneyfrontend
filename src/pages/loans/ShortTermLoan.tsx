@@ -82,7 +82,7 @@ export default function ShortTermLoan() {
       "email": "support@waqtmoney.in",
       "identifier": [
         { "@type": "PropertyValue", "propertyID": "NBFC Registration Number", "value": "B.10.00143" },
-        { "@type": "PropertyValue", "propertyID": "CIN", "value": "U65923DL2022PTC396001" }
+        { "@type": "PropertyValue", "propertyID": "CIN", "value": "U67120RJ1995PTC009521" }
       ],
       "address": {
         "@type": "PostalAddress",
@@ -651,7 +651,7 @@ export default function ShortTermLoan() {
               RBI Compliance, Parent NBFC Disclosure &amp; Borrower Protection
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Loans are issued by RBI-registered NBFC <strong>Waqt Finance Private Limited</strong> (RBI Reg. No. <strong>B.10.00143</strong> | CIN: <strong>U65923DL2022PTC396001</strong>). Verify regulatory disclosures or submit grievances anytime through official RBI portals:
+              Loans are issued by RBI-registered NBFC <strong>Waqt Finance Private Limited</strong> (RBI Reg. No. <strong>B.10.00143</strong> | CIN: <strong>U67120RJ1995PTC009521</strong>). Verify regulatory disclosures or submit grievances anytime through official RBI portals:
             </p>
             <div className="grid sm:grid-cols-3 gap-3 text-xs sm:text-sm">
               <a

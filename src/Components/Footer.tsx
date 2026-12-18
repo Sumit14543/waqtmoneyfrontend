@@ -314,7 +314,7 @@ const Footer = () => {
 
           <div className="flex flex-col items-center justify-between gap-2 text-[11px] text-slate-500 md:flex-row">
             <p>
-              RBI LICENCE NO.: B.10.00143 | CIN: U65923DL2022PTC396001 | Support: Mon–Sat, 09:30 AM – 07:00 PM IST
+              RBI LICENCE NO.: B.10.00143 | CIN: U67120RJ1995PTC009521 | Support: Mon–Sat, 09:30 AM – 07:00 PM IST
             </p>
             <p>
               Regd. Office: 70/261, Pratap Nagar, Sanganer, Jaipur, RJ 302033
