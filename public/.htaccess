@@ -82,7 +82,7 @@ DirectorySlash Off
 
   # Public Prerendered HTML Cache (Allows Cloudflare & CDN HTML caching)
   <FilesMatch "\.html$">
-    Header set Cache-Control "public, max-age=3600"
+    Header set Cache-Control "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
   </FilesMatch>
 
   # Clean SPA Shell No Cache (Dynamic routes & transactional fallback)

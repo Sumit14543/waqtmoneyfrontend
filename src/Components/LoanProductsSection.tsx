@@ -1,4 +1,4 @@
-import { ArrowRight, Wallet, Briefcase, Heart, Zap } from "lucide-react";
+import { ArrowRight, Wallet, Briefcase, Heart, Zap, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 const products = [
   {
@@ -32,6 +32,16 @@ const products = [
     path: "/loans/payday-loan",
   },
   {
+    icon: Clock,
+    title: "Short-Term Loan",
+    amount: "₹5,000 - ₹1,00,000",
+    rate: "1% / day",
+    tenure: "15 - 90 days",
+    desc: "Flexible 1–3 month unsecured short-term funding with upfront KFS & 5%–10% processing fee.",
+    color: "bg-primary/10 text-primary",
+    path: "/loans/short-term-loan",
+  },
+  {
     icon: Heart,
     title: "Medical Loan",
     amount: "Up to ₹5,00,000",
@@ -57,7 +67,7 @@ const LoanProductsSection = () => {
           </p>
         </div>
  
-        <div className="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {products.map((p) => (
             <div
               key={p.title}

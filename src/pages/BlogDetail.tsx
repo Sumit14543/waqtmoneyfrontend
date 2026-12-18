@@ -419,6 +419,9 @@ export default function BlogDetail() {
   const isPaydayOrShortTermBlog = /payday|salary[- ]?advance|short[- ]?term|before[- ]?salary/i.test(
     `${activeBlog.category || ""} ${activeBlog.slug || ""} ${activeBlog.title || ""}`
   );
+  const isShortTermSpokeBlog = /short[- ]?term/i.test(
+    `${activeBlog.category || ""} ${activeBlog.slug || ""} ${activeBlog.title || ""}`
+  );
 
   return (
     <div className="min-h-screen bg-[#faf9ff] font-sans text-slate-900">
@@ -575,22 +578,30 @@ export default function BlogDetail() {
                         >
                           instant payday loan
                         </Link>{" "}
-                        or a short-term{" "}
+                        or a flexible{" "}
                         <Link
-                          to="/loans/payday-loan"
+                          to="/loans/short-term-loan"
                           className="font-bold text-purple-700 underline hover:text-purple-900"
                         >
-                          salary advance loan
-                        </Link>
-                        , approved funds are disbursed directly to your bank account.
+                          short term loan online
+                        </Link>{" "}
+                        (15–90 days), approved funds are disbursed directly to your bank account.
                       </p>
-                      <div className="pt-1">
+                      <div className="pt-1 flex flex-wrap gap-2.5">
                         <Link
                           to="/loans/payday-loan"
                           className="inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-4 py-2 text-xs font-bold text-white hover:bg-purple-800 transition"
                         >
                           Check Payday Loan Eligibility →
                         </Link>
+                        {isShortTermSpokeBlog && (
+                          <Link
+                            to="/loans/short-term-loan"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-purple-300 bg-white px-4 py-2 text-xs font-bold text-purple-800 hover:bg-purple-50 transition"
+                          >
+                            Explore Short-Term Loan (15–90 Days) →
+                          </Link>
+                        )}
                       </div>
                     </div>
                   )}

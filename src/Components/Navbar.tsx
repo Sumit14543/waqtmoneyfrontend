@@ -11,6 +11,7 @@ const Navbar = () => {
 
   const loanLinks = [
     { name: "Payday Loan", path: "/loans/payday-loan" },
+    { name: "Short Term Loan", path: "/loans/short-term-loan" },
     { name: "Personal Loan", path: "/loans/personal-loan" },
     { name: "Business Loan", path: "/loans/business-loan" },
     { name: "All Loan Services", path: "/services" },

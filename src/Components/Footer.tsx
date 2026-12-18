@@ -57,9 +57,9 @@ const locationsServed = [
 
 
 const contactItems = [
-  { label: "Call Us", value: "+91 9217086608", icon: PhoneCall, href: "tel:+919217086608" },
+  { label: "Call Us (Mon–Sat, 09:30 AM – 07:00 PM IST)", value: "+91 9217086608", icon: PhoneCall, href: "tel:+919217086608" },
   { label: "Email", value: "support@waqtmoney.in", icon: Mail, href: "mailto:support@waqtmoney.in" },
-  { label: "Address", value: "H-15, Sector 63, Noida (UP)", icon: MapPin, href: "https://maps.google.com/?q=H-15+Sector+63+Noida+UP", target: "_blank" },
+  { label: "Corporate Office", value: "H-15, Sector 63, Noida (UP) 201301", icon: MapPin, href: "https://maps.google.com/?q=H-15+Sector+63+Noida+UP", target: "_blank" },
 ];
 
 const Footer = () => {
@@ -255,35 +255,70 @@ const Footer = () => {
         </div>
 
         {/* Bottom */}
-        <div className="mt-8 flex flex-col items-center gap-3 border-t border-purple-100 pt-5 text-center text-xs text-slate-500 sm:text-left md:flex-row md:items-center md:justify-between">
-          <p>&copy; 2026 Waqt Money. All rights reserved.</p>
-          <p>NBFC Partner: Waqt Finance Pvt Ltd</p>
-          <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-end">
-            <Link
-              to="/privacy-policy"
-              aria-label="Read Waqt Money Privacy Policy"
-              className="transition hover:text-purple-600"
-            >
-              Privacy Policy
-            </Link>
+        <div className="mt-8 flex flex-col gap-3 border-t border-purple-100 pt-5 text-center text-xs text-slate-500 sm:text-left">
+          <div className="flex flex-col items-center gap-3 md:flex-row md:items-center md:justify-between">
+            <p>&copy; 2026 Waqt Money. All rights reserved. | NBFC Partner: Waqt Finance Pvt. Ltd.</p>
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-end">
+              <Link
+                to="/privacy-policy"
+                aria-label="Read Waqt Money Privacy Policy"
+                className="transition hover:text-purple-600"
+              >
+                Privacy Policy
+              </Link>
 
-            <Link
-              to="/terms-conditions"
-              aria-label="Read Waqt Money Terms and Conditions"
-              className="transition hover:text-purple-600"
-            >
-              Terms &amp; Conditions
-            </Link>
+              <Link
+                to="/terms-conditions"
+                aria-label="Read Waqt Money Terms and Conditions"
+                className="transition hover:text-purple-600"
+              >
+                Terms &amp; Conditions
+              </Link>
 
-            <Link
-              to="/contact"
-              aria-label="Contact Waqt Money Customer Support"
-              className="transition hover:text-purple-600"
-            >
-              Customer Support
-            </Link>
-            
-            <p>RBI LICENCE NO.: B.10.00143</p>
+              <Link
+                to="/contact"
+                aria-label="Contact Waqt Money Customer Support"
+                className="transition hover:text-purple-600"
+              >
+                Customer Support
+              </Link>
+
+              <a
+                href="https://waqtfinance.com/digital-lending"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-purple-600"
+              >
+                NBFC Disclosure
+              </a>
+
+              <a
+                href="https://cms.rbi.org.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-purple-600"
+              >
+                RBI CMS Portal
+              </a>
+
+              <a
+                href="https://sachet.rbi.org.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-purple-600"
+              >
+                RBI Sachet
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-between gap-2 text-[11px] text-slate-500 md:flex-row">
+            <p>
+              RBI LICENCE NO.: B.10.00143 | CIN: U65923DL2022PTC396001 | Support: Mon–Sat, 09:30 AM – 07:00 PM IST
+            </p>
+            <p>
+              Regd. Office: 70/261, Pratap Nagar, Sanganer, Jaipur, RJ 302033
+            </p>
           </div>
         </div>
 
