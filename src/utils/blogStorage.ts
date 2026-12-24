@@ -19,6 +19,15 @@ export interface LocalBlog {
 
 const LOCAL_BLOGS_KEY = "waqt_local_custom_blogs";
 
+const normalizeStoredSlug = (raw?: string | null): string =>
+  String(raw || "")
+    .toLowerCase()
+    .trim()
+    .replace(/^\/?(?:blogs?\/)+/, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export const getLocalBlogs = (): LocalBlog[] => {
   try {
     const raw = localStorage.getItem(LOCAL_BLOGS_KEY);
@@ -46,9 +55,17 @@ export const saveLocalBlog = (blogData: Partial<LocalBlog> & { title: string; sl
   else if (cat === "Payday Loan") defaultCover = "/blog-assets/blog-5-payday-cash-advance.webp";
   else if (cat === "Short Term Loan") defaultCover = "/blog-assets/blog-7-short-term-emergency.webp";
 
+  const rawImage = String(blogData.image || "").trim();
+  const safeImage =
+    rawImage && !rawImage.startsWith("data:") && !rawImage.startsWith("blob:")
+      ? rawImage
+      : defaultCover;
+
+  const cleanSlug = normalizeStoredSlug(blogData.slug);
+
   const newBlog: LocalBlog = {
     id: targetId,
-    slug: blogData.slug.toLowerCase().trim().replace(/[^a-z0-9-]/g, "-"),
+    slug: cleanSlug,
     title: blogData.title.trim(),
     excerpt: blogData.excerpt || blogData.title.trim(),
     content: blogData.content,
@@ -57,7 +74,7 @@ export const saveLocalBlog = (blogData: Partial<LocalBlog> & { title: string; sl
     authorRole: blogData.authorRole || "Financial Analyst & Credit Expert",
     readTime: blogData.readTime || "5 Min Read",
     status: blogData.status || "ACTIVE",
-    image: blogData.image || defaultCover,
+    image: safeImage,
     created_at: blogData.created_at || nowStr,
     metaTitle: blogData.metaTitle || blogData.title,
     metaDescription: blogData.metaDescription || blogData.excerpt,
@@ -66,7 +83,7 @@ export const saveLocalBlog = (blogData: Partial<LocalBlog> & { title: string; sl
   };
 
   const existingIdx = current.findIndex(
-    (b) => String(b.id) === String(targetId) || b.slug === newBlog.slug
+    (b) => String(b.id) === String(targetId) || normalizeStoredSlug(b.slug) === cleanSlug
   );
 
   if (existingIdx !== -1) {
@@ -82,6 +99,51 @@ export const saveLocalBlog = (blogData: Partial<LocalBlog> & { title: string; sl
   }
 
   return newBlog;
+};
+
+export const removeLocalBlog = (id?: number | string | null, slug?: string | null): void => {
+  try {
+    const current = getLocalBlogs();
+    if (current.length === 0) return;
+    const cleanId = id !== undefined && id !== null ? String(id) : "";
+    const cleanSlug = normalizeStoredSlug(slug);
+    const filtered = current.filter((b) => {
+      if (cleanId && String(b.id) === cleanId) return false;
+      if (cleanSlug && normalizeStoredSlug(b.slug) === cleanSlug) return false;
+      return true;
+    });
+    if (filtered.length !== current.length) {
+      localStorage.setItem(LOCAL_BLOGS_KEY, JSON.stringify(filtered));
+    }
+  } catch (e) {
+    console.warn("Failed to remove local blog:", e);
+  }
+};
+
+export const pruneLocalBlogsFromServer = (
+  serverBlogs: Array<{ id?: number | string | null; slug?: string | null }>
+): void => {
+  try {
+    const current = getLocalBlogs();
+    if (current.length === 0 || !Array.isArray(serverBlogs) || serverBlogs.length === 0) return;
+    const serverIds = new Set(
+      serverBlogs.map((b) => (b.id !== undefined && b.id !== null ? String(b.id) : "")).filter(Boolean)
+    );
+    const serverSlugs = new Set(
+      serverBlogs.map((b) => normalizeStoredSlug(b.slug)).filter(Boolean)
+    );
+    const filtered = current.filter((b) => {
+      if (b.id !== undefined && b.id !== null && serverIds.has(String(b.id))) return false;
+      const localSlug = normalizeStoredSlug(b.slug);
+      if (localSlug && serverSlugs.has(localSlug)) return false;
+      return true;
+    });
+    if (filtered.length !== current.length) {
+      localStorage.setItem(LOCAL_BLOGS_KEY, JSON.stringify(filtered));
+    }
+  } catch (e) {
+    console.warn("Failed to prune local blogs:", e);
+  }
 };
 
 export const deleteLocalBlog = (id: number | string): boolean => {

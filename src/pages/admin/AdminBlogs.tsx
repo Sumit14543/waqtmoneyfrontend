@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { API_BASE_URL, getBlogImageUrl } from "@/config/api";
 import { fallbackBlogs } from "@/data/mockBlogs";
-import { getLocalBlogs, saveLocalBlog, deleteLocalBlog } from "@/utils/blogStorage";
+import { getLocalBlogs, pruneLocalBlogsFromServer, removeLocalBlog } from "@/utils/blogStorage";
 
 interface Blog {
   id: number;
@@ -46,16 +46,23 @@ export default function AdminBlogs() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
 
+  const getAdminToken = () =>
+    localStorage.getItem("admin_token") ||
+    localStorage.getItem("adminToken") ||
+    sessionStorage.getItem("admin_token") ||
+    sessionStorage.getItem("adminToken");
+
   const fetchBlogs = async () => {
     setLoading(true);
-    const localCustom = getLocalBlogs();
+    setError("");
     try {
-      const response = await fetch(`${API_BASE_URL}/blogs`);
+      const response = await fetch(`${API_BASE_URL}/blogs`, {
+        cache: "no-store"
+      });
       const data = await response.json().catch(() => null);
-      let loadedBlogs: Blog[] = [];
 
-      if (data?.success && Array.isArray(data.blogs) && data.blogs.length > 0) {
-        loadedBlogs = data.blogs.map((b: Record<string, unknown>) => ({
+      if (response.ok && data?.success && Array.isArray(data.blogs) && data.blogs.length > 0) {
+        const loadedBlogs: Blog[] = data.blogs.map((b: Record<string, unknown>) => ({
           id: b.id as number,
           slug: String(b.slug || ""),
           title: String(b.title || ""),
@@ -67,29 +74,34 @@ export default function AdminBlogs() {
           readTime: String(b.readTime || b.read_time || "5 Min Read"),
           status: String(b.status || "ACTIVE").toUpperCase() === "INACTIVE" ? "INACTIVE" : "ACTIVE"
         }));
+
+        // Remove stale local copies that exist in the database
+        pruneLocalBlogsFromServer(loadedBlogs);
+        setBlogs(loadedBlogs);
       } else {
-        loadedBlogs = fallbackBlogs.map((b) => ({
-          ...b,
-          status: "ACTIVE" as const
-        }));
+        const localCustom = getLocalBlogs();
+        const combined = [
+          ...fallbackBlogs.map((b) => ({ ...b, status: "ACTIVE" as const })),
+          ...localCustom
+        ];
+        const uniqueMap = new Map<string, Blog>();
+        combined.forEach((b) => {
+          const key = String(b.slug || b.id).toLowerCase();
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, b as Blog);
+          }
+        });
+        setBlogs(Array.from(uniqueMap.values()));
       }
-
-      // Merge custom locally created/edited blogs
-      const combined = [...localCustom, ...loadedBlogs];
-      const uniqueMap = new Map<string, Blog>();
-      combined.forEach((b) => {
-        const key = String(b.id) || b.slug;
-        if (!uniqueMap.has(key)) {
-          uniqueMap.set(key, b as Blog);
-        }
-      });
-
-      setBlogs(Array.from(uniqueMap.values()));
     } catch (err) {
-      const combined = [...localCustom, ...fallbackBlogs.map((b) => ({ ...b, status: "ACTIVE" as const }))];
+      const localCustom = getLocalBlogs();
+      const combined = [
+        ...fallbackBlogs.map((b) => ({ ...b, status: "ACTIVE" as const })),
+        ...localCustom
+      ];
       const uniqueMap = new Map<string, Blog>();
       combined.forEach((b) => {
-        const key = String(b.id) || b.slug;
+        const key = String(b.slug || b.id).toLowerCase();
         if (!uniqueMap.has(key)) {
           uniqueMap.set(key, b as Blog);
         }
@@ -108,18 +120,24 @@ export default function AdminBlogs() {
     if (!window.confirm("Are you sure you want to delete this blog post?")) return;
 
     setActionLoading(true);
-    deleteLocalBlog(id);
+    setError("");
     try {
-      const token = localStorage.getItem("admin_token");
-      await fetch(`${API_BASE_URL}/blogs/${id}`, {
+      const token = getAdminToken();
+      const response = await fetch(`${API_BASE_URL}/blogs/${id}`, {
         method: "DELETE",
         headers: {
-          Authorization: `Bearer ${token}`
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         }
       });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        setError(data?.message || "Failed to delete blog article from database.");
+        return;
+      }
+      removeLocalBlog(id);
       setBlogs((prev) => prev.filter((b) => String(b.id) !== String(id)));
     } catch (err) {
-      setBlogs((prev) => prev.filter((b) => String(b.id) !== String(id)));
+      setError("Could not reach server to delete blog article.");
     } finally {
       setActionLoading(false);
     }
@@ -128,28 +146,32 @@ export default function AdminBlogs() {
   const handleToggleStatus = async (blog: Blog) => {
     const newStatus = blog.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
     setActionLoading(true);
-    saveLocalBlog({ ...blog, status: newStatus });
+    setError("");
 
     try {
-      const token = localStorage.getItem("admin_token");
+      const token = getAdminToken();
       const formData = new FormData();
       formData.append("status", newStatus);
 
-      await fetch(`${API_BASE_URL}/blogs/${blog.id}`, {
+      const response = await fetch(`${API_BASE_URL}/blogs/${blog.id}`, {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${token}`
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         body: formData
       });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        setError(data?.message || "Failed to update blog status in database.");
+        return;
+      }
 
+      removeLocalBlog(blog.id, blog.slug);
       setBlogs((prev) =>
         prev.map((b) => (b.id === blog.id ? { ...b, status: newStatus } : b))
       );
     } catch (err) {
-      setBlogs((prev) =>
-        prev.map((b) => (b.id === blog.id ? { ...b, status: newStatus } : b))
-      );
+      setError("Could not reach server to update blog status.");
     } finally {
       setActionLoading(false);
     }
@@ -189,6 +211,12 @@ export default function AdminBlogs() {
           Create, update, toggle status, and manage articles for the website
         </p>
       </div>
+
+      {error && (
+        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700">
+          {error}
+        </div>
+      )}
 
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">

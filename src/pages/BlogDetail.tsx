@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { API_BASE_URL, getBlogImageUrl } from "@/config/api";
 import { fallbackBlogs } from "@/data/mockBlogs";
-import { getLocalBlogs } from "@/utils/blogStorage";
+import { getLocalBlogs, removeLocalBlog } from "@/utils/blogStorage";
 
 interface Blog {
   id: number;
@@ -95,12 +95,15 @@ export default function BlogDetail() {
 
     const fetchBlog = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/blogs/${cleanSlug}`);
+        const response = await fetch(`${API_BASE_URL}/blogs/${encodeURIComponent(cleanSlug)}`, {
+          cache: "no-store"
+        });
         const data = await response.json().catch(() => null);
 
         if (!isMounted) return;
 
         if (response.ok && data?.success && data?.blog) {
+          removeLocalBlog(data.blog.id, data.blog.slug || cleanSlug);
           setBlog(data.blog);
           setNotFound(false);
         } else if (!exactLocal) {

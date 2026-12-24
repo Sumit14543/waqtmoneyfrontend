@@ -6,7 +6,7 @@ import SEO from "@/Components/SEO";
 import { Search, Eye, Clock, Flame, X, ArrowRight, Sparkles, BookOpen } from "lucide-react";
 import { API_BASE_URL, getBlogImageUrl } from "@/config/api";
 import { fallbackBlogs } from "@/data/mockBlogs";
-import { getLocalBlogs } from "@/utils/blogStorage";
+import { getLocalBlogs, pruneLocalBlogsFromServer } from "@/utils/blogStorage";
 
 interface Blog {
   id: number | string;
@@ -50,7 +50,8 @@ export default function Blog() {
 
       try {
         const response = await fetch(`${API_BASE_URL}/blogs`, {
-          signal: controller.signal
+          signal: controller.signal,
+          cache: "no-store"
         });
         clearTimeout(timeoutId);
         const data = await response.json().catch(() => null);
@@ -58,15 +59,15 @@ export default function Blog() {
 
         if (response.ok && data?.success && Array.isArray(data?.blogs) && data.blogs.length > 0) {
           loaded = data.blogs;
+          pruneLocalBlogsFromServer(loaded);
         } else {
-          loaded = fallbackBlogs as unknown as Blog[];
+          const localCustom = getLocalBlogs() as unknown as Blog[];
+          loaded = [...(fallbackBlogs as unknown as Blog[]), ...localCustom];
         }
 
-        const localCustom = getLocalBlogs() as unknown as Blog[];
-        const combined = [...localCustom, ...loaded];
         const uniqueMap = new Map<string, Blog>();
-        combined.forEach((b) => {
-          const key = String(b.id) || b.slug;
+        loaded.forEach((b) => {
+          const key = String(b.slug || b.id).toLowerCase();
           if (!uniqueMap.has(key)) {
             uniqueMap.set(key, b);
           }
@@ -82,10 +83,10 @@ export default function Blog() {
       } catch (err) {
         clearTimeout(timeoutId);
         const localCustom = getLocalBlogs() as unknown as Blog[];
-        const combined = [...localCustom, ...(fallbackBlogs as unknown as Blog[])];
+        const combined = [...(fallbackBlogs as unknown as Blog[]), ...localCustom];
         const uniqueMap = new Map<string, Blog>();
         combined.forEach((b) => {
-          const key = String(b.id) || b.slug;
+          const key = String(b.slug || b.id).toLowerCase();
           if (!uniqueMap.has(key)) {
             uniqueMap.set(key, b);
           }
@@ -201,6 +202,8 @@ export default function Blog() {
     }
   };
 
+  const schemaItems = (blogs.length > 0 ? blogs : (fallbackBlogs as unknown as Blog[])).slice(0, POSTS_PER_PAGE);
+
   const schema = [
     {
       "@context": "https://schema.org",
@@ -232,57 +235,15 @@ export default function Blog() {
       "@id": "https://waqtmoney.com/blog#articles",
       "name": "Waqt Money Blog Articles — Page 1",
       "url": "https://waqtmoney.com/blog",
-      "numberOfItems": 6,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "url": "https://waqtmoney.com/blog/10-mistakes-to-avoid-before-applying-for-an-online-personal-loan",
-          "name": "10 Mistakes to Avoid Before Applying for an Online Personal Loan",
-          "description": "Avoid the top 10 mistakes before applying for an online personal loan. Learn expert tips to improve approval chances and apply with confidence today!",
-          "image": "https://api.waqtmoney.com/uploads/1785934449625-2a5908fd-9c14-41a6-9d2b-ccb2730cbc74.webp"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "url": "https://waqtmoney.com/blog/how-to-compare-personal-loan-offers-and-choose-the-best-one-for-your-needs",
-          "name": "How to Compare Personal Loan Offers and Choose the Best One for Your Needs",
-          "description": "Learn how to compare personal loan offers based on interest rates, EMIs, fees, and eligibility. Choose the best loan and apply online today!",
-          "image": "https://api.waqtmoney.com/uploads/1785993156602-09d03f97-775d-4b0f-923f-5b329010361a.webp"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "url": "https://waqtmoney.com/blog/what-documents-are-required-for-a-personal-loan-in-india",
-          "name": "What Documents Are Required for a Personal Loan in India?",
-          "description": "Learn which documents are required for a personal loan in India. Check the complete list, eligibility, verification process, and apply online today!",
-          "image": "https://api.waqtmoney.com/uploads/1785993480686-4a14cceb-4f96-4b53-857f-eb6a9071c4a3.webp"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "url": "https://waqtmoney.com/blog/how-to-check-your-personal-loan-eligibility-before-applying-online",
-          "name": "How to Check Your Personal Loan Eligibility Before Applying Online",
-          "description": "Learn how to check your personal loan eligibility before applying online. Understand income, CIBIL score, documents, and apply with confidence today!",
-          "image": "https://api.waqtmoney.com/uploads/1785994167108-f539a14b-a519-449b-b66d-b776cdbf845a.webp"
-        },
-        {
-          "@type": "ListItem",
-          "position": 5,
-          "url": "https://waqtmoney.com/blog/can-you-get-a-personal-loan-with-a-low-cibil-score",
-          "name": "Can You Get a Personal Loan with a Low CIBIL Score?",
-          "description": "Learn how to get a personal loan with a low CIBIL score. Explore eligibility, lender requirements, approval tips, and apply online today!",
-          "image": "https://api.waqtmoney.com/uploads/1785994476562-c8ca83e3-1981-4613-8720-fd9157029977.webp"
-        },
-        {
-          "@type": "ListItem",
-          "position": 6,
-          "url": "https://waqtmoney.com/blog/salary-advance-loan-vs-payday-loan-key-differences-every-salaried-employee-should-know",
-          "name": "Salary Advance Loan vs Payday Loan: Key Differences Every Salaried Employee Should Know",
-          "description": "Compare salary advance loans vs payday loans to understand eligibility, interest rates, repayment, and choose the right option. Apply online today!",
-          "image": "https://api.waqtmoney.com/uploads/1785910515584-dc41d4d2-7ab6-4cc3-8892-5f0e503a608d.png"
-        }
-      ]
+      "numberOfItems": schemaItems.length,
+      "itemListElement": schemaItems.map((b, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "url": `https://waqtmoney.com/blog/${b.slug}`,
+        "name": b.title,
+        "description": b.excerpt,
+        "image": getBlogImageUrl(b.image)
+      }))
     },
     {
       "@context": "https://schema.org",

@@ -32,7 +32,7 @@ import {
 import { API_BASE_URL, getBlogImageUrl } from "@/config/api";
 import { compressImageIfNeeded } from "@/utils/uploadHelper";
 import { fallbackBlogs } from "@/data/mockBlogs";
-import { getLocalBlogs, saveLocalBlog, LocalBlog } from "@/utils/blogStorage";
+import { getLocalBlogs, removeLocalBlog, LocalBlog } from "@/utils/blogStorage";
 
 export default function AdminBlogForm() {
   const { id } = useParams<{ id: string }>();
@@ -179,31 +179,35 @@ export default function AdminBlogForm() {
         setFetchLoading(true);
         let blog: Record<string, unknown> | LocalBlog | null = null;
 
-        // 1. Try local storage custom blogs first
-        const localList = getLocalBlogs();
-        const foundLocal = localList.find((b) => String(b.id) === String(id) || b.slug === id);
-
-        if (foundLocal) {
-          blog = foundLocal;
-        } else {
-          // 2. Try fetching from backend API
-          try {
-            const response = await fetch(`${API_BASE_URL}/blogs/${id}`);
-            const data = await response.json().catch(() => null);
-            if (data?.success && data?.blog) {
-              blog = data.blog as Record<string, unknown>;
-            } else {
-              const listRes = await fetch(`${API_BASE_URL}/blogs`);
-              const listData = await listRes.json().catch(() => null);
-              if (listData?.success && Array.isArray(listData.blogs)) {
-                blog = (listData.blogs as Record<string, unknown>[]).find(
-                  (b) => String(b.id) === String(id) || b.slug === id
-                ) || null;
-              }
+        // 1. Always fetch authoritative record from backend database first
+        try {
+          const response = await fetch(`${API_BASE_URL}/blogs/${encodeURIComponent(id)}`, {
+            cache: "no-store"
+          });
+          const data = await response.json().catch(() => null);
+          if (response.ok && data?.success && data?.blog) {
+            blog = data.blog as Record<string, unknown>;
+            removeLocalBlog(id, String((blog as Record<string, unknown>).slug || ""));
+          } else {
+            const listRes = await fetch(`${API_BASE_URL}/blogs?includeContent=true`, {
+              cache: "no-store"
+            });
+            const listData = await listRes.json().catch(() => null);
+            if (listRes.ok && listData?.success && Array.isArray(listData.blogs)) {
+              blog = (listData.blogs as Record<string, unknown>[]).find(
+                (b) => String(b.id) === String(id) || b.slug === id
+              ) || null;
             }
-          } catch (err) {
-            console.warn("Could not fetch blog details from API:", err);
           }
+        } catch (err) {
+          console.warn("Could not fetch blog details from API:", err);
+        }
+
+        // 2. Fallback to localStorage only if server record wasn't available
+        if (!blog) {
+          const localList = getLocalBlogs();
+          const foundLocal = localList.find((b) => String(b.id) === String(id) || b.slug === id);
+          if (foundLocal) blog = foundLocal;
         }
 
         // 3. Fallback to mock blogs
@@ -369,16 +373,6 @@ export default function AdminBlogForm() {
     syncContentFromEditor();
   };
 
-  // Helper to convert File to Data URL for offline fallback
-  const fileToDataUrl = (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = () => resolve("");
-      reader.readAsDataURL(file);
-    });
-  };
-
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -400,42 +394,7 @@ export default function AdminBlogForm() {
     setError("");
     setSuccess("");
 
-    // Prepare image representation
-    let finalImageUrl = imagePreview || existingImage;
-    if (imageFile) {
-      const dataUrl = await fileToDataUrl(imageFile);
-      if (dataUrl) finalImageUrl = dataUrl;
-    }
-
-    if (!finalImageUrl) {
-      if (category === "Business Loan") finalImageUrl = "/blog-assets/blog-3-small-business-owner.webp";
-      else if (category === "Payday Loan") finalImageUrl = "/blog-assets/blog-5-payday-cash-advance.webp";
-      else if (category === "Short Term Loan") finalImageUrl = "/blog-assets/blog-7-short-term-emergency.webp";
-      else finalImageUrl = "/blog-assets/blog-1-personal-loan-guide.webp";
-    }
-
-    const blogPayload = {
-      id: isEdit && id ? id : Date.now(),
-      title: title.trim(),
-      slug: cleanSlug,
-      category,
-      readTime,
-      status: visibility === "Active" ? ("ACTIVE" as const) : ("INACTIVE" as const),
-      author,
-      authorRole,
-      excerpt: excerpt || title,
-      content: finalContent,
-      image: finalImageUrl,
-      created_at: new Date().toISOString(),
-      metaTitle,
-      metaDescription,
-      focusKeyword,
-      ctaHeading
-    };
-
-    let backendSuccess = false;
-
-    // Try sending to backend server if reachable
+    // Send authoritative update/create to backend database
     try {
       const formData = new FormData();
       formData.append("title", title);
@@ -450,6 +409,13 @@ export default function AdminBlogForm() {
       if (imageFile) {
         const preparedCover = await compressImageIfNeeded(imageFile);
         formData.append("image", preparedCover);
+      } else if (
+        existingImage &&
+        existingImage.trim() &&
+        !existingImage.trim().startsWith("data:") &&
+        !existingImage.trim().startsWith("blob:")
+      ) {
+        formData.append("image", existingImage.trim());
       }
 
       const token =
@@ -462,7 +428,7 @@ export default function AdminBlogForm() {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      const url = isEdit ? `${API_BASE_URL}/blogs/${id}` : `${API_BASE_URL}/blogs`;
+      const url = isEdit ? `${API_BASE_URL}/blogs/${encodeURIComponent(id || "")}` : `${API_BASE_URL}/blogs`;
       const method = isEdit ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -483,22 +449,14 @@ export default function AdminBlogForm() {
         return;
       }
 
-      backendSuccess = true;
-      if (data.blog?.image) {
-        blogPayload.image = data.blog.image;
-      }
-      if (data.blog?.slug) {
-        blogPayload.slug = data.blog.slug;
-      }
+      // Purge any stale localStorage overrides so public/admin pages read directly from DB
+      removeLocalBlog(id, cleanSlug);
+      removeLocalBlog(data.blog?.id ?? data.blogId, data.blog?.slug);
     } catch (err) {
       console.error("Blog save API error:", err);
       setLoading(false);
       setError("Could not reach server to save blog to database. Please try again.");
       return;
-    }
-
-    if (backendSuccess) {
-      saveLocalBlog(blogPayload);
     }
 
     setLoading(false);
