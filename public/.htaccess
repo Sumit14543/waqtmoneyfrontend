@@ -85,11 +85,9 @@ DirectorySlash Off
     Header set Cache-Control "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
   </FilesMatch>
 
-  # Blog Routes: Always revalidate HTML so DB/CMS blog edits & new posts reflect immediately
+  # Blog Routes: Keep fast Cloudflare CDN & stale-while-revalidate caching while picking up DB edits quickly
   <If "%{THE_REQUEST} =~ m#^[A-Z]+\s+/blogs?(/|\?|\s|$)#i">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set Pragma "no-cache"
-    Header set Expires "0"
+    Header set Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=3600"
   </If>
 
   # Clean SPA Shell No Cache (Dynamic routes & transactional fallback)
